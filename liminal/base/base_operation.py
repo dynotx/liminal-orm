@@ -74,11 +74,8 @@ class BaseOperation(ABC):
         for k, v in self.__dict__.items():
             if k.startswith("_"):
                 continue
-            if isinstance(v, str):
-                # repr() quotes and escapes, so names like "5' UTR" stay valid Python
-                args.append(repr(str(v)))
             else:
-                args.append(f"{v.__repr__()}")
+                args.append(f"{repr(v)}")
         return f"{self.__class__.__name__}({', '.join(args)})"
 
     def revision_file_string(self) -> str:
