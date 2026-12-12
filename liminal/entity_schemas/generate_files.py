@@ -91,7 +91,6 @@ def generate_all_entity_schema_files(
         filename = to_module_name(schema_properties.name) + ".py"
         columns = {key: columns[key] for key in columns}
         import_strings = [
-            "from sqlalchemy import Column as SqlColumn",
             "from liminal.orm.column import Column",
             "from liminal.orm.base_model import BaseModel",
             "from liminal.orm.schema_properties import SchemaProperties",
@@ -125,7 +124,9 @@ def generate_all_entity_schema_files(
                     column_props_string += f"""dropdown={v}, """
                 else:
                     column_props_string += f"""{k}={v.__repr__()}, """
-            column_string = f"""{TAB}{col_name}: SqlColumn = Column({column_props_string.rstrip(", ")})"""
+            column_string = (
+                f"""{TAB}{col_name} = Column({column_props_string.rstrip(", ")})"""
+            )
             column_strings.append(column_string)
             if col.required and col.type:
                 init_strings.append(

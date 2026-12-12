@@ -1,6 +1,10 @@
+from __future__ import annotations
+
 from datetime import datetime
+from typing import Any, cast
 
 from sqlalchemy import DATETIME, Boolean, Column, String
+from sqlalchemy.orm import Mapped
 
 from liminal.orm.base import Base
 
@@ -8,12 +12,12 @@ from liminal.orm.base import Base
 class User(Base):
     __tablename__ = "user$raw"
 
-    id = Column(String, nullable=False, primary_key=True)
-    created_at = Column(DATETIME, nullable=False)
-    email = Column(String, nullable=False)
-    handle = Column(String, nullable=False)
-    is_suspended = Column(Boolean, nullable=False)
-    name = Column(String, nullable=False)
+    id: Mapped[str] = cast(Any, Column(String, nullable=False, primary_key=True))
+    created_at: Mapped[datetime] = cast(Any, Column(DATETIME, nullable=False))
+    email: Mapped[str] = cast(Any, Column(String, nullable=False))
+    handle: Mapped[str] = cast(Any, Column(String, nullable=False))
+    is_suspended: Mapped[bool] = cast(Any, Column(Boolean, nullable=False))
+    name: Mapped[str] = cast(Any, Column(String, nullable=False))
 
     def __init__(
         self,

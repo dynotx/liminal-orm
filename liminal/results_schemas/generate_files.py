@@ -58,7 +58,6 @@ def generate_all_results_schema_files(
             f"from .{to_module_name(warehouse_name)} import {schema_name}"
         )
         import_strings = [
-            "from sqlalchemy import Column as SqlColumn",
             "from liminal.orm.base_results_model import BaseResultsModel",
             "from liminal.orm.results_schema_properties import ResultsSchemaProperties",
             "from liminal.orm.column import Column",
@@ -84,7 +83,9 @@ def generate_all_results_schema_files(
                     column_props_string += f"""dropdown={v},"""
                 else:
                     column_props_string += f"""{k}={v.__repr__()},"""
-            column_string = f"""{TAB}{col_name}: SqlColumn = Column({column_props_string.rstrip(',')})"""
+            column_string = (
+                f"""{TAB}{col_name} = Column({column_props_string.rstrip(',')})"""
+            )
             column_strings.append(column_string)
             if col.required and col.type:
                 init_strings.append(
