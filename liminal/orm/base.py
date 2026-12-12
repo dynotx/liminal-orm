@@ -13,7 +13,7 @@ convention = {
 }
 
 
-class _BaseMixin:
+class _Base:
     # Liminal models annotate columns as `name: SqlColumn = Column(...)`, including generated
     # model files. SQLAlchemy 2.0 rejects non-`Mapped[]` annotations on mapped attributes unless
     # this flag is set; SQLAlchemy 1.4 ignores it. Keeps existing user models working on both.
@@ -21,4 +21,4 @@ class _BaseMixin:
 
 
 meta = MetaData(naming_convention=convention)
-Base = declarative_base(metadata=meta, cls=_BaseMixin)
+Base = declarative_base(metadata=meta, cls=_Base)
