@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any, Generic, Type, TypeVar  # noqa: UP035
 import pandas as pd  # type: ignore
 from sqlalchemy import DATETIME, Boolean, ForeignKey, String
 from sqlalchemy import Column as SqlColumn
-from sqlalchemy.orm import Query, Session, relationship, RelationshipProperty
+from sqlalchemy.orm import Query, RelationshipProperty, Session, relationship
 from sqlalchemy.orm.decl_api import declared_attr
 
 from liminal.base.base_dropdown import BaseDropdown
