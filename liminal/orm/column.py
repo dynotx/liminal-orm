@@ -118,9 +118,11 @@ class Column(SqlColumn):
             foreign_key = ForeignKey(f"{entity_link}$raw.id")
         if _warehouse_name:
             kwargs["name"] = _warehouse_name
+        args: list[Any] = [self.sqlalchemy_type]
+        if foreign_key is not None:
+            args.append(foreign_key)
         super().__init__(
-            self.sqlalchemy_type,
-            foreign_key,
+            *args,
             nullable=not required,
             info={"benchling_properties": properties},
             **kwargs,

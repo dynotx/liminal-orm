@@ -1,5 +1,5 @@
 from sqlalchemy import MetaData
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import declarative_base
 
 # This is necessary for SQLAlchemy, all DBmodels inherit from Base, either directly or indirectly.
 # apply a naming convention to the metadata instance (for use in alembic revisions)
@@ -12,5 +12,10 @@ convention = {
     "pk": "pk_%(table_name)s",
 }
 
+
+class _Base:
+    __allow_unmapped__ = True
+
+
 meta = MetaData(naming_convention=convention)
-Base = declarative_base(metadata=meta)
+Base = declarative_base(cls=_Base, metadata=meta)
