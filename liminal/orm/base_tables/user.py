@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import DATETIME, Boolean, Column, String
 
@@ -8,12 +9,12 @@ from liminal.orm.base import Base
 class User(Base):
     __tablename__ = "user$raw"
 
-    id = Column(String, nullable=False, primary_key=True)
-    created_at = Column(DATETIME, nullable=False)
-    email = Column(String, nullable=False)
-    handle = Column(String, nullable=False)
-    is_suspended = Column(Boolean, nullable=False)
-    name = Column(String, nullable=False)
+    id: Any = Column(String, nullable=False, primary_key=True)
+    created_at: Any = Column(DATETIME, nullable=False)
+    email: Any = Column(String, nullable=False)
+    handle: Any = Column(String, nullable=False)
+    is_suspended: Any = Column(Boolean, nullable=False)
+    name: Any = Column(String, nullable=False)
 
     def __init__(
         self,

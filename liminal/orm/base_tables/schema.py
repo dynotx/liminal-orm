@@ -1,3 +1,5 @@
+from typing import Any
+
 from sqlalchemy import Column
 from sqlalchemy.types import Boolean, String
 
@@ -7,12 +9,12 @@ from liminal.orm.base import Base
 class Schema(Base):
     __tablename__ = "schema$raw"
 
-    id = Column("id", String, nullable=True, primary_key=True)
-    schema_type = Column("schema_type", String, nullable=True)
-    name = Column("name", String, nullable=True)
-    system_name = Column("system_name", String, nullable=True)
-    archived = Column("archived$", Boolean, nullable=True)
-    archive_purpose = Column("archive_purpose$", String, nullable=True)
+    id: Any = Column("id", String, nullable=True, primary_key=True)
+    schema_type: Any = Column("schema_type", String, nullable=True)
+    name: Any = Column("name", String, nullable=True)
+    system_name: Any = Column("system_name", String, nullable=True)
+    archived: Any = Column("archived$", Boolean, nullable=True)
+    archive_purpose: Any = Column("archive_purpose$", String, nullable=True)
 
     def __init__(
         self,

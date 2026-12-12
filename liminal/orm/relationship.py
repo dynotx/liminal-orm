@@ -1,6 +1,7 @@
 import warnings
 from typing import Any
 
+from sqlalchemy import Column as SqlColumn
 from sqlalchemy.orm import RelationshipProperty, object_session, relationship
 
 from liminal.orm.base_model import BaseModel
@@ -8,7 +9,7 @@ from liminal.orm.column import Column
 
 
 def single_relationship(
-    target_class_name: str, entity_link_field: Column, backref: str | None = None
+    target_class_name: str, entity_link_field: SqlColumn, backref: str | None = None
 ) -> RelationshipProperty:
     """Wrapper for SQLAlchemy's relationship function. Liminal's recommendation for defining a relationship from
     a class to a linked entity field. This means the representation of that field is a single entity_id.
@@ -35,7 +36,7 @@ def single_relationship(
     )
 
 
-def multi_relationship(*args: Any, **kwargs: Any) -> RelationshipProperty:
+def multi_relationship(*args: Any, **kwargs: Any) -> property:
     """Wrapper for generating a multi-relationship. Supporting the usage of a deprecated signature until v6 release."""
     if len(args) == 2 and isinstance(args[1], Column):
         return multi_relationship_v2(*args, **kwargs)
@@ -45,7 +46,7 @@ def multi_relationship(*args: Any, **kwargs: Any) -> RelationshipProperty:
 
 def multi_relationship_deprecated(
     target_class_name: str, current_class_name: str, entity_link_field_name: str
-) -> RelationshipProperty:
+) -> property:
     """
     DEPRECATED: USE THE FUNCTION BELOW INSTEAD.
     Wrapper for SQLAlchemy's relationship function. Liminal's recommendation for defining a relationship from
@@ -85,7 +86,7 @@ def multi_relationship_deprecated(
 
 def multi_relationship_v2(
     target_class_name: str, entity_link_field: Column
-) -> RelationshipProperty:
+) -> property:
     """Wrapper for SQLAlchemy's relationship function. Liminal's recommendation for defining a relationship from
     a class to a linked entity field that has is_multi=True. This means the representation of that field is a list of entity_ids.
     Parameters

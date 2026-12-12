@@ -1,5 +1,6 @@
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 import pytest
 from benchling_sdk.models import ArchiveRecord, Dropdown, DropdownOption
@@ -348,17 +349,17 @@ def mock_benchling_subclass(mock_benchling_dropdown) -> list[type[BaseModel]]:  
             include_registry_id_in_chips=False,
             constraint_fields={"enum_field", "string_field_req"},
         )
-        enum_field: SqlColumn = Column(
+        enum_field: Any = Column(
             name="Enum Field",
             type=Type.DROPDOWN,
             required=False,
             is_multi=False,
             dropdown=mock_benchling_dropdown,
         )
-        string_field_req: SqlColumn = Column(
+        string_field_req: Any = Column(
             name="String Field Required", type=Type.TEXT, required=True, is_multi=False
         )
-        string_field_not_req: SqlColumn = Column(
+        string_field_not_req: Any = Column(
             name="String Field Not Required",
             type=Type.TEXT,
             required=False,
@@ -371,16 +372,16 @@ def mock_benchling_subclass(mock_benchling_dropdown) -> list[type[BaseModel]]:  
             is_multi=False,
             tooltip="test tooltip",
         )
-        float_field: SqlColumn = Column(
+        float_field: Any = Column(
             name="Float Field", type=Type.DECIMAL, required=False, is_multi=False
         )
-        integer_field: SqlColumn = Column(
+        integer_field: Any = Column(
             name="Integer Field", type=Type.INTEGER, required=False, is_multi=False
         )
-        datetime_field: SqlColumn = Column(
+        datetime_field: Any = Column(
             name="Datetime Field", type=Type.DATE, required=False, is_multi=False
         )
-        list_dropdown_field: SqlColumn = Column(
+        list_dropdown_field: Any = Column(
             name="List Dropdown Field",
             type=Type.DROPDOWN,
             required=False,
@@ -450,7 +451,7 @@ def mock_benchling_subclasses(mock_benchling_dropdown) -> list[type[BaseModel]]:
             entity_type=BenchlingEntityType.CUSTOM_ENTITY,
             naming_strategies=[BenchlingNamingStrategy.NEW_IDS],
         )
-        parent_link_field: SqlColumn = Column(
+        parent_link_field: Any = Column(
             name="Parent Link Field",
             type=Type.ENTITY_LINK,
             required=False,
@@ -472,32 +473,32 @@ def mock_benchling_subclasses(mock_benchling_dropdown) -> list[type[BaseModel]]:
             entity_type=BenchlingEntityType.CUSTOM_ENTITY,
             naming_strategies=[BenchlingNamingStrategy.NEW_IDS],
         )
-        enum_field: SqlColumn = Column(
+        enum_field: Any = Column(
             name="Enum Field",
             type=Type.DROPDOWN,
             required=False,
             is_multi=False,
             dropdown=mock_benchling_dropdown,
         )
-        string_field_req: SqlColumn = Column(
+        string_field_req: Any = Column(
             name="String Field Required", type=Type.TEXT, required=True, is_multi=False
         )
-        string_field_not_req: SqlColumn = Column(
+        string_field_not_req: Any = Column(
             name="String Field Not Required",
             type=Type.TEXT,
             required=False,
             is_multi=False,
         )
-        float_field: SqlColumn = Column(
+        float_field: Any = Column(
             name="Float Field", type=Type.DECIMAL, required=False, is_multi=False
         )
-        integer_field: SqlColumn = Column(
+        integer_field: Any = Column(
             name="Integer Field", type=Type.INTEGER, required=False, is_multi=False
         )
-        datetime_field: SqlColumn = Column(
+        datetime_field: Any = Column(
             name="Datetime Field", type=Type.DATE, required=False, is_multi=False
         )
-        list_dropdown_field: SqlColumn = Column(
+        list_dropdown_field: Any = Column(
             name="List Dropdown Field",
             type=Type.DROPDOWN,
             required=False,
@@ -550,7 +551,7 @@ def mock_cell_line_subclasses() -> list[type[BaseModel]]:
             entity_type=BenchlingEntityType.CUSTOM_ENTITY,
             naming_strategies=[BenchlingNamingStrategy.NEW_IDS],
         )
-        species: SqlColumn = Column(name="Species", type=Type.TEXT, required=False)
+        species: Any = Column(name="Species", type=Type.TEXT, required=False)
 
         def __init__(self, species: str | None = None) -> None:
             self.species = species
@@ -570,7 +571,7 @@ def mock_cell_line_subclasses() -> list[type[BaseModel]]:
                 ParentLotNumberPart(wh_field_name="parent_cell_line"),
             ]
         )
-        parent_cell_line: SqlColumn = Column(
+        parent_cell_line: Any = Column(
             name="Parent Cell Line",
             type=Type.ENTITY_LINK,
             required=False,
