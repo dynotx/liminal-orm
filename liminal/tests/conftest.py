@@ -3,7 +3,6 @@ from pathlib import Path
 
 import pytest
 from benchling_sdk.models import ArchiveRecord, Dropdown, DropdownOption
-from sqlalchemy import Column as SqlColumn
 
 from liminal.base.base_dropdown import BaseDropdown
 from liminal.base.properties.base_field_properties import BaseFieldProperties as Props
@@ -348,53 +347,53 @@ def mock_benchling_subclass(mock_benchling_dropdown) -> list[type[BaseModel]]:  
             include_registry_id_in_chips=False,
             constraint_fields={"enum_field", "string_field_req"},
         )
-        enum_field: SqlColumn = Column(
+        enum_field = Column(
             name="Enum Field",
             type=Type.DROPDOWN,
             required=False,
             is_multi=False,
             dropdown=mock_benchling_dropdown,
         )
-        string_field_req: SqlColumn = Column(
+        string_field_req = Column(
             name="String Field Required", type=Type.TEXT, required=True, is_multi=False
         )
-        string_field_not_req: SqlColumn = Column(
+        string_field_not_req = Column(
             name="String Field Not Required",
             type=Type.TEXT,
             required=False,
             is_multi=False,
         )
-        string_field_tooltip: SqlColumn = Column(
+        string_field_tooltip = Column(
             name="String Field Not Required Tooltip",
             type=Type.TEXT,
             required=False,
             is_multi=False,
             tooltip="test tooltip",
         )
-        float_field: SqlColumn = Column(
+        float_field = Column(
             name="Float Field", type=Type.DECIMAL, required=False, is_multi=False
         )
-        integer_field: SqlColumn = Column(
+        integer_field = Column(
             name="Integer Field", type=Type.INTEGER, required=False, is_multi=False
         )
-        datetime_field: SqlColumn = Column(
+        datetime_field = Column(
             name="Datetime Field", type=Type.DATE, required=False, is_multi=False
         )
-        list_dropdown_field: SqlColumn = Column(
+        list_dropdown_field = Column(
             name="List Dropdown Field",
             type=Type.DROPDOWN,
             required=False,
             is_multi=True,
             dropdown=mock_benchling_dropdown,
         )
-        archived_field: SqlColumn = Column(
+        archived_field = Column(
             name="Archived Field",
             type=Type.TEXT,
             required=False,
             is_multi=False,
             _archived=True,
         )
-        different_wh_name_field: SqlColumn = Column(
+        different_wh_name_field = Column(
             name="Different Wh Name Field",
             type=Type.TEXT,
             required=False,
@@ -433,7 +432,7 @@ def mock_benchling_subclass_small() -> list[type[BaseModel]]:
             entity_type=BenchlingEntityType.CUSTOM_ENTITY,
             naming_strategies=[BenchlingNamingStrategy.NEW_IDS],
         )
-        string_field_req: SqlColumn = Column(
+        string_field_req = Column(
             name="String Field Required", type=Type.TEXT, required=True, is_multi=False
         )
 
@@ -450,7 +449,7 @@ def mock_benchling_subclasses(mock_benchling_dropdown) -> list[type[BaseModel]]:
             entity_type=BenchlingEntityType.CUSTOM_ENTITY,
             naming_strategies=[BenchlingNamingStrategy.NEW_IDS],
         )
-        parent_link_field: SqlColumn = Column(
+        parent_link_field = Column(
             name="Parent Link Field",
             type=Type.ENTITY_LINK,
             required=False,
@@ -472,39 +471,39 @@ def mock_benchling_subclasses(mock_benchling_dropdown) -> list[type[BaseModel]]:
             entity_type=BenchlingEntityType.CUSTOM_ENTITY,
             naming_strategies=[BenchlingNamingStrategy.NEW_IDS],
         )
-        enum_field: SqlColumn = Column(
+        enum_field = Column(
             name="Enum Field",
             type=Type.DROPDOWN,
             required=False,
             is_multi=False,
             dropdown=mock_benchling_dropdown,
         )
-        string_field_req: SqlColumn = Column(
+        string_field_req = Column(
             name="String Field Required", type=Type.TEXT, required=True, is_multi=False
         )
-        string_field_not_req: SqlColumn = Column(
+        string_field_not_req = Column(
             name="String Field Not Required",
             type=Type.TEXT,
             required=False,
             is_multi=False,
         )
-        float_field: SqlColumn = Column(
+        float_field = Column(
             name="Float Field", type=Type.DECIMAL, required=False, is_multi=False
         )
-        integer_field: SqlColumn = Column(
+        integer_field = Column(
             name="Integer Field", type=Type.INTEGER, required=False, is_multi=False
         )
-        datetime_field: SqlColumn = Column(
+        datetime_field = Column(
             name="Datetime Field", type=Type.DATE, required=False, is_multi=False
         )
-        list_dropdown_field: SqlColumn = Column(
+        list_dropdown_field = Column(
             name="List Dropdown Field",
             type=Type.DROPDOWN,
             required=False,
             is_multi=True,
             dropdown=mock_benchling_dropdown,
         )
-        entity_link_field: SqlColumn = Column(
+        entity_link_field = Column(
             name="Entity Link Field",
             type=Type.ENTITY_LINK,
             required=False,
@@ -550,7 +549,7 @@ def mock_cell_line_subclasses() -> list[type[BaseModel]]:
             entity_type=BenchlingEntityType.CUSTOM_ENTITY,
             naming_strategies=[BenchlingNamingStrategy.NEW_IDS],
         )
-        species: SqlColumn = Column(name="Species", type=Type.TEXT, required=False)
+        species = Column(name="Species", type=Type.TEXT, required=False)
 
         def __init__(self, species: str | None = None) -> None:
             self.species = species
@@ -570,7 +569,7 @@ def mock_cell_line_subclasses() -> list[type[BaseModel]]:
                 ParentLotNumberPart(wh_field_name="parent_cell_line"),
             ]
         )
-        parent_cell_line: SqlColumn = Column(
+        parent_cell_line = Column(
             name="Parent Cell Line",
             type=Type.ENTITY_LINK,
             required=False,

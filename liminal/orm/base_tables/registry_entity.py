@@ -1,6 +1,10 @@
+from __future__ import annotations
+
 from datetime import datetime
+from typing import Any, cast
 
 from sqlalchemy import Column, ForeignKey
+from sqlalchemy.orm import Mapped
 from sqlalchemy.types import DATETIME, Boolean, String
 
 from liminal.orm.base import Base
@@ -10,20 +14,44 @@ from liminal.orm.relationship import single_relationship
 class RegistryEntity(Base):
     __tablename__ = "registry_entity$raw"
 
-    id = Column("id", String, nullable=True, primary_key=True)
-    archived = Column("archived$", Boolean, nullable=True)
-    archive_purpose = Column("archive_purpose$", String, nullable=True)
-    created_at = Column("created_at", DATETIME, nullable=True)
-    creator_id = Column("creator_id", String, ForeignKey("user$raw.id"), nullable=True)
-    file_registry_id = Column("file_registry_id", String, nullable=True)
-    folder_id = Column("folder_id", String, nullable=True)
-    modified_at = Column("modified_at", DATETIME, nullable=True)
-    name = Column("name", String, nullable=True)
-    project_id = Column("project_id", String, nullable=True)
-    schema_id = Column("schema_id", String, nullable=True)
-    source_id = Column("source_id", String, nullable=True)
-    url = Column("url", String, nullable=True)
-    validation_status = Column("validation_status", String, nullable=True)
+    id: Mapped[str | None] = cast(
+        Any, Column("id", String, nullable=True, primary_key=True)
+    )
+    archived: Mapped[bool | None] = cast(
+        Any, Column("archived$", Boolean, nullable=True)
+    )
+    archive_purpose: Mapped[str | None] = cast(
+        Any, Column("archive_purpose$", String, nullable=True)
+    )
+    created_at: Mapped[datetime | None] = cast(
+        Any, Column("created_at", DATETIME, nullable=True)
+    )
+    creator_id: Mapped[str | None] = cast(
+        Any, Column("creator_id", String, ForeignKey("user$raw.id"), nullable=True)
+    )
+    file_registry_id: Mapped[str | None] = cast(
+        Any, Column("file_registry_id", String, nullable=True)
+    )
+    folder_id: Mapped[str | None] = cast(
+        Any, Column("folder_id", String, nullable=True)
+    )
+    modified_at: Mapped[datetime | None] = cast(
+        Any, Column("modified_at", DATETIME, nullable=True)
+    )
+    name: Mapped[str | None] = cast(Any, Column("name", String, nullable=True))
+    project_id: Mapped[str | None] = cast(
+        Any, Column("project_id", String, nullable=True)
+    )
+    schema_id: Mapped[str | None] = cast(
+        Any, Column("schema_id", String, nullable=True)
+    )
+    source_id: Mapped[str | None] = cast(
+        Any, Column("source_id", String, nullable=True)
+    )
+    url: Mapped[str | None] = cast(Any, Column("url", String, nullable=True))
+    validation_status: Mapped[str | None] = cast(
+        Any, Column("validation_status", String, nullable=True)
+    )
 
     creator = single_relationship("User", creator_id)
 
