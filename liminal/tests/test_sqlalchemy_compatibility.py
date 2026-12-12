@@ -1,10 +1,14 @@
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import create_engine
+from sqlalchemy import Column as SqlColumn
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session, configure_mappers
 
+from liminal.base.base_dropdown import BaseDropdown
 from liminal.base.base_validation_filters import BaseValidatorFilters
+from liminal.base.properties.base_schema_properties import MixtureSchemaConfig
 from liminal.enums import BenchlingEntityType, BenchlingFieldType
 from liminal.enums.benchling_naming_strategy import BenchlingNamingStrategy
 from liminal.orm.base import Base
@@ -14,11 +18,16 @@ from liminal.orm.base_tables.registry_entity import RegistryEntity
 from liminal.orm.base_tables.schema import Schema
 from liminal.orm.base_tables.user import User
 from liminal.orm.column import Column
-from liminal.orm.mixins import CustomEntityMixin
+from liminal.orm.mixins import CustomEntityMixin, EntryMixin, MixtureMixin
 from liminal.orm.relationship import multi_relationship, single_relationship
 from liminal.orm.results_schema_properties import ResultsSchemaProperties
 from liminal.orm.schema_properties import SchemaProperties
 from liminal.validation import ValidationSeverity, liminal_validator
+
+
+class SaCompatDropdown(BaseDropdown):
+    __benchling_name__ = "SA Compat Dropdown"
+    __allowed_values__ = ["opt_a", "opt_b"]
 
 
 class SaCompatParent(BaseModel, CustomEntityMixin):
@@ -96,6 +105,83 @@ class SaCompatResult(BaseResultsModel):
     entity = single_relationship("SaCompatParent", entity_id)
 
 
+class SaCompatLegacyAnnotated(BaseModel, EntryMixin):
+    """Covers backwards compatibility for existing models using `: SqlColumn` annotations."""
+
+    __schema_properties__ = SchemaProperties(
+        name="SA Compat Legacy Annotated",
+        warehouse_name="sa_compat_legacy_annotated",
+        prefix="SACL",
+        entity_type=BenchlingEntityType.ENTRY,
+    )
+
+    legacy_text: SqlColumn = Column(
+        name="Legacy Text",
+        type=BenchlingFieldType.TEXT,
+        required=True,
+    )
+
+
+class SaCompatRichModel(BaseModel, MixtureMixin):
+    """Covers explicit __init__, MixtureMixin, dropdown, boolean, datetime, JSON, and _warehouse_name."""
+
+    __schema_properties__ = SchemaProperties(
+        name="SA Compat Rich Model",
+        warehouse_name="sa_compat_rich_model",
+        prefix="SACR",
+        entity_type=BenchlingEntityType.MIXTURE,
+        naming_strategies=[BenchlingNamingStrategy.NEW_IDS],
+        mixture_schema_config=MixtureSchemaConfig(allowMeasuredIngredients=False),
+    )
+
+    is_active = Column(
+        name="Is Active",
+        type=BenchlingFieldType.BOOLEAN,
+        required=True,
+    )
+    recorded_at = Column(
+        name="Recorded At",
+        type=BenchlingFieldType.DATETIME,
+        required=False,
+    )
+    metadata_blob = Column(
+        name="Metadata Blob",
+        type=BenchlingFieldType.BLOB_LINK,
+        required=False,
+    )
+    choice = Column(
+        name="Choice",
+        type=BenchlingFieldType.DROPDOWN,
+        required=False,
+        dropdown=SaCompatDropdown,
+    )
+    aliased_field = Column(
+        name="Aliased Field",
+        type=BenchlingFieldType.TEXT,
+        required=False,
+        _warehouse_name="custom_wh_col",
+    )
+
+    def __init__(
+        self,
+        id: str,
+        is_active: bool,
+        recorded_at: datetime | None = None,
+        metadata_blob: dict[str, Any] | None = None,
+        choice: str | None = None,
+        aliased_field: str | None = None,
+        amount: Decimal | None = None,
+    ) -> None:
+        self.id = id
+        self.is_active = is_active
+        self.recorded_at = recorded_at
+        self.metadata_blob = metadata_blob
+        self.choice = choice
+        self.aliased_field = aliased_field
+        self.amount = amount
+        SaCompatDropdown.validate(choice)
+
+
 def test_orm_models_relationships_queries_and_validation() -> None:
     configure_mappers()
 
@@ -115,6 +201,8 @@ def test_orm_models_relationships_queries_and_validation() -> None:
         SaCompatParent.__table__,
         SaCompatChild.__table__,
         SaCompatResult.__table__,
+        SaCompatLegacyAnnotated.__table__,
+        SaCompatRichModel.__table__,
     ]
     Base.metadata.create_all(engine, tables=tables)
 
@@ -160,7 +248,26 @@ def test_orm_models_relationships_queries_and_validation() -> None:
             entity_id="ent_p1",
             value=42,
         )
-        session.add_all([parent, child, result])
+        legacy = SaCompatLegacyAnnotated(
+            id="etr_1",
+            archived=False,
+            created_at=now,
+            modified_at=now,
+            creator_id="usr_1",
+            display_id="EXP001",
+            review_completed_at=now,
+            legacy_text="still works on 2.x",
+        )
+        rich = SaCompatRichModel(
+            id="mix_1",
+            is_active=True,
+            recorded_at=now,
+            metadata_blob={"k": "v"},
+            choice="opt_a",
+            aliased_field="aliased-val",
+            amount=Decimal("12.50"),
+        )
+        session.add_all([parent, child, result, legacy, rich])
         session.commit()
 
         # Entity queries, relationships, and dataframe conversion
@@ -200,3 +307,33 @@ def test_orm_models_relationships_queries_and_validation() -> None:
         results_df = SaCompatResult.df(session)
         assert len(results_df) == 1
         assert results_df["value"].tolist() == [42]
+
+        # SQLAlchemy 2.0-style select() queries and relationship joins
+        selected_parent = session.scalars(
+            select(SaCompatParent).where(SaCompatParent.label == "parent-1")
+        ).one()
+        assert selected_parent.id == "ent_p1"
+
+        joined_children = session.scalars(
+            select(SaCompatChild)
+            .join(SaCompatChild.parent)
+            .where(SaCompatParent.label == "parent-1")
+        ).all()
+        assert [c.id for c in joined_children] == ["ent_c1"]
+
+        # Legacy `: SqlColumn` annotated model + EntryMixin
+        selected_legacy = session.scalars(select(SaCompatLegacyAnnotated)).one()
+        assert selected_legacy.legacy_text == "still works on 2.x"
+        assert selected_legacy.display_id == "EXP001"
+
+        # Explicit __init__, MixtureMixin, boolean, datetime, JSON, dropdown, _warehouse_name
+        selected_rich = session.scalars(
+            select(SaCompatRichModel).where(
+                SaCompatRichModel.aliased_field == "aliased-val"
+            )
+        ).one()
+        assert selected_rich.is_active is True
+        assert selected_rich.recorded_at == now
+        assert selected_rich.metadata_blob == {"k": "v"}
+        assert selected_rich.choice == "opt_a"
+        assert selected_rich.amount == Decimal("12.50")
