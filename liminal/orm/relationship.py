@@ -39,7 +39,22 @@ def single_relationship(
 
 
 def multi_relationship(*args: Any, **kwargs: Any) -> property:
-    """Wrapper for generating a multi-relationship. Supporting the usage of a deprecated signature until v6 release."""
+    """Wrapper for SQLAlchemy's relationship function. Liminal's recommendation for defining a relationship from
+    a class to a linked entity field that has is_multi=True. This means the representation of that field is a list of entity_ids.
+    Supporting the usage of a deprecated signature until v6 release.
+
+    Parameters
+    ----------
+    target_class_name : str
+        Class name of the entity schema class that is being linked.
+    entity_link_field : SqlColumn | Mapped[Any]
+        Column on the current class that links to the target class.
+
+    Returns
+    -------
+    property
+
+    """
     if len(args) == 2 and isinstance(args[1], Column):
         return multi_relationship_v2(*args, **kwargs)
     else:
@@ -64,7 +79,7 @@ def multi_relationship_deprecated(
 
     Returns
     -------
-    SQLAlchemy RelationshipProperty
+    property
     """
     warnings.warn(
         "This version of multi_relationship is deprecated. New function signature is multi_relationship(target_class_name: str, entity_link_field: Column). Support for this signature will end with the v6 release.",
@@ -87,7 +102,7 @@ def multi_relationship_deprecated(
 
 
 def multi_relationship_v2(
-    target_class_name: str, entity_link_field: Column
+    target_class_name: str, entity_link_field: SqlColumn | Mapped[Any]
 ) -> property:
     """Wrapper for SQLAlchemy's relationship function. Liminal's recommendation for defining a relationship from
     a class to a linked entity field that has is_multi=True. This means the representation of that field is a list of entity_ids.
@@ -95,12 +110,12 @@ def multi_relationship_v2(
     ----------
     target_class_name : str
         Class name of the entity schema class that is being linked.
-    entity_link_field : Column
+    entity_link_field : SqlColumn | Mapped[Any]
         Column on the current class that links to the target class.
 
     Returns
     -------
-    SQLAlchemy RelationshipProperty
+    property
     """
 
     def getter(self: Any) -> list[Any]:

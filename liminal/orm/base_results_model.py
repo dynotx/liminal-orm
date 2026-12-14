@@ -4,12 +4,18 @@ import inspect
 import logging
 from datetime import datetime
 from types import FunctionType
-from typing import Any, Generic, TypeVar, cast  # noqa: UP035
+from typing import Any, Generic, TypeVar, cast
 
 import pandas as pd  # type: ignore
 from sqlalchemy import DATETIME, Boolean, ForeignKey, String
-from sqlalchemy import Column as SqlColumn
-from sqlalchemy.orm import Mapped, Query, Session, declared_attr, relationship
+from sqlalchemy.orm import (
+    Mapped,
+    Query,
+    Session,
+    declared_attr,
+    relationship,
+    mapped_column,
+)
 
 from liminal.base.base_validation_filters import BaseValidatorFilters
 from liminal.connection.benchling_service import BenchlingService
@@ -32,35 +38,30 @@ class BaseResultsModel(Generic[T], Base):
 
     @declared_attr
     def creator_id(cls) -> Mapped[str | None]:
-        return cast(
-            Any,
-            SqlColumn("creator_id$", String, ForeignKey("user$raw.id"), nullable=True),
+        return mapped_column(
+            "creator_id$", String, ForeignKey("user$raw.id"), nullable=True
         )
 
     @declared_attr
-    def creator(cls) -> Mapped[Any]:
+    def creator(cls) -> Mapped[User | None]:
         return relationship("User", foreign_keys=[cast(Any, cls.creator_id)])
 
-    id: Mapped[str | None] = cast(
-        Any, SqlColumn("id", String, nullable=True, primary_key=True)
+    id: Mapped[str | None] = mapped_column(
+        "id", String, nullable=True, primary_key=True
     )
-    archived: Mapped[bool | None] = cast(
-        Any, SqlColumn("archived$", Boolean, nullable=True)
+    archived: Mapped[bool | None] = mapped_column("archived$", Boolean, nullable=True)
+    archive_purpose: Mapped[str | None] = mapped_column(
+        "archive_purpose$", String, nullable=True
     )
-    archive_purpose: Mapped[str | None] = cast(
-        Any, SqlColumn("archive_purpose$", String, nullable=True)
+    created_at: Mapped[datetime | None] = mapped_column(
+        "created_at$", DATETIME, nullable=True
     )
-    created_at: Mapped[datetime | None] = cast(
-        Any, SqlColumn("created_at$", DATETIME, nullable=True)
+    entry_id: Mapped[str | None] = mapped_column("entry_id$", String, nullable=True)
+    modified_at: Mapped[datetime | None] = mapped_column(
+        "modified_at$", DATETIME, nullable=True
     )
-    entry_id: Mapped[str | None] = cast(
-        Any, SqlColumn("entry_id$", String, nullable=True)
-    )
-    modified_at: Mapped[datetime | None] = cast(
-        Any, SqlColumn("modified_at$", DATETIME, nullable=True)
-    )
-    run_id: Mapped[str | None] = cast(Any, SqlColumn("run_id$", String, nullable=True))
-    v3_id: Mapped[str | None] = cast(Any, SqlColumn("v3_id$", String, nullable=True))
+    run_id: Mapped[str | None] = mapped_column("run_id$", String, nullable=True)
+    v3_id: Mapped[str | None] = mapped_column("v3_id$", String, nullable=True)
 
     def __init_subclass__(cls, **kwargs: Any):
         super().__init_subclass__(**kwargs)
