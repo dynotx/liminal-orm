@@ -41,7 +41,7 @@ class BaseNameTemplate(BaseModel):
             A dictionary of the differences between the old and new name template.
         """
         diff = {}
-        for field_name in self.model_fields:
+        for field_name in type(self).model_fields:
             new_val = getattr(new_props, field_name)
             if getattr(self, field_name) != new_val:
                 diff[field_name] = new_val
