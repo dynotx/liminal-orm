@@ -42,6 +42,8 @@ class Column(SqlColumn):
         Whether the field is archived.
     """
 
+    inherit_cache = True
+
     if TYPE_CHECKING:
 
         def __get__(self, instance: Any, owner: Any) -> Any: ...
