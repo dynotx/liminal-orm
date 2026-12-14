@@ -9,7 +9,15 @@ from typing import TYPE_CHECKING, Any, Generic, Type, TypeVar, cast  # noqa: UP0
 import pandas as pd  # type: ignore
 from sqlalchemy import DATETIME, Boolean, ForeignKey, String
 from sqlalchemy import Column as SqlColumn
-from sqlalchemy.orm import Mapped, Query, Session, declared_attr, relationship
+from sqlalchemy.orm import (
+    Mapped,
+    MappedColumn,
+    Query,
+    Session,
+    declared_attr,
+    mapped_column,
+    relationship,
+)
 
 from liminal.base.base_dropdown import BaseDropdown
 from liminal.base.base_validation_filters import BaseValidatorFilters
@@ -157,42 +165,33 @@ class BaseModel(Generic[T], Base):
 
     @declared_attr
     def creator_id(cls) -> Mapped[str | None]:
-        return cast(
-            Any,
-            SqlColumn("creator_id$", String, ForeignKey("user$raw.id"), nullable=True),
+        return mapped_column(
+            "creator_id$", String, ForeignKey("user$raw.id"), nullable=True
         )
 
     @declared_attr
-    def creator(cls) -> Mapped[Any]:
+    def creator(cls) -> Mapped[User | None]:
         return relationship("User", foreign_keys=[cast(Any, cls.creator_id)])
 
-    id: Mapped[str | None] = cast(
-        Any, SqlColumn("id", String, nullable=True, primary_key=True)
+    id: Mapped[str | None] = mapped_column(
+        "id", String, nullable=True, primary_key=True
     )
-    archived: Mapped[bool | None] = cast(
-        Any, SqlColumn("archived$", Boolean, nullable=True)
+    archived: Mapped[bool | None] = mapped_column("archived$", Boolean, nullable=True)
+    archive_purpose: Mapped[str | None] = mapped_column(
+        "archive_purpose$", String, nullable=True
     )
-    archive_purpose: Mapped[str | None] = cast(
-        Any, SqlColumn("archive_purpose$", String, nullable=True)
+    created_at: Mapped[datetime | None] = mapped_column(
+        "created_at$", DATETIME, nullable=True
     )
-    created_at: Mapped[datetime | None] = cast(
-        Any, SqlColumn("created_at$", DATETIME, nullable=True)
+    folder_id: Mapped[str | None] = mapped_column("folder_id$", String, nullable=True)
+    modified_at: Mapped[datetime | None] = mapped_column(
+        "modified_at$", DATETIME, nullable=True
     )
-    folder_id: Mapped[str | None] = cast(
-        Any, SqlColumn("folder_id$", String, nullable=True)
-    )
-    modified_at: Mapped[datetime | None] = cast(
-        Any, SqlColumn("modified_at$", DATETIME, nullable=True)
-    )
-    name: Mapped[str | None] = cast(Any, SqlColumn("name$", String, nullable=True))
-    schema: Mapped[str | None] = cast(Any, SqlColumn("schema", String, nullable=True))
-    schema_id: Mapped[str | None] = cast(
-        Any, SqlColumn("schema_id$", String, nullable=True)
-    )
-    source_id: Mapped[str | None] = cast(
-        Any, SqlColumn("source_id", String, nullable=True)
-    )
-    url: Mapped[str | None] = cast(Any, SqlColumn("url$", String, nullable=True))
+    name: Mapped[str | None] = mapped_column("name$", String, nullable=True)
+    schema: Mapped[str | None] = mapped_column("schema", String, nullable=True)
+    schema_id: Mapped[str | None] = mapped_column("schema_id$", String, nullable=True)
+    source_id: Mapped[str | None] = mapped_column("source_id", String, nullable=True)
+    url: Mapped[str | None] = mapped_column("url$", String, nullable=True)
 
     @classmethod
     def get_all_subclasses(cls, names: set[str] | None = None) -> list[Type[BaseModel]]:  # noqa: UP006
@@ -226,9 +225,9 @@ class BaseModel(Generic[T], Base):
             for base_model in cls.__bases__:
                 fields_to_exclude.extend(
                     [
-                        c.name
+                        c.name if isinstance(c, SqlColumn) else c.column.name
                         for c in base_model.__dict__.values()
-                        if isinstance(c, SqlColumn)
+                        if isinstance(c, (SqlColumn, MappedColumn))
                     ]
                 )
             fields_to_exclude.append("creator_id$")
