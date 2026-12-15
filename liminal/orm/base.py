@@ -1,3 +1,5 @@
+import warnings
+
 from sqlalchemy import MetaData
 from sqlalchemy.orm import declarative_base
 
@@ -5,6 +7,12 @@ try:
     from sqlalchemy.orm import mapped_column
 except ImportError:  # SQLAlchemy 1.4
     from sqlalchemy import Column as mapped_column  # type: ignore[assignment]
+
+    warnings.warn(
+        "SQLAlchemy 1.4 support is deprecated and will be removed in Liminal v6. Please upgrade to SQLAlchemy 2.x.",
+        FutureWarning,
+        stacklevel=2,
+    )
 
 # This is necessary for SQLAlchemy, all DBmodels inherit from Base, either directly or indirectly.
 # apply a naming convention to the metadata instance (for use in alembic revisions)

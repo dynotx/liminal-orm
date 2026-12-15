@@ -58,14 +58,16 @@ class Pizza(BaseModel, CustomEntityMixin):
 
 ## Data Access & Validation
 
-If you have warehouse access, you can access data from entity schemas by using [SQLAlchemy's standard query interface](https://docs.sqlalchemy.org/en/14/orm/queryguide.html) or the built in base class functions Liminal provides.
+If you have warehouse access, you can access data from entity schemas by using [SQLAlchemy's standard query interface](https://docs.sqlalchemy.org/en/20/orm/queryguide/index.html) or the built in base class functions Liminal provides.
 
 ```python
+from sqlalchemy import select
+
 from ..pizza import Pizza
 
 # Standard SQLAlchemy query
 with BenchlingService(benchling_connection, with_db=True) as session:
-    all_pizzas = session.query(Pizza).all()
+    all_pizzas = session.scalars(select(Pizza)).all()
 
 # Liminal base class functions
 with BenchlingService(benchling_connection, with_db=True) as session:
@@ -81,7 +83,7 @@ With warehouse access, you can also create custom validation rules and run them 
 
 ### Mixins: [class](https://github.com/dynotx/liminal-orm/blob/main/liminal/orm/mixins.py)
 
-All Liminal entity schema classes must inherit from one of the mixins in the [mixins](https://github.com/dynotx/liminal-orm/blob/main/liminal/orm/mixins.py) module. The mixin provides the base columns for the specific entity schema type. For example, the `CustomEntityMixin` provides the base columns for a custom entity schema. To learn more, check out the SQLAlchemy documentation [here](https://docs.sqlalchemy.org/en/13/orm/extensions/declarative/mixins.html).
+All Liminal entity schema classes must inherit from one of the mixins in the [mixins](https://github.com/dynotx/liminal-orm/blob/main/liminal/orm/mixins.py) module. The mixin provides the base columns for the specific entity schema type. For example, the `CustomEntityMixin` provides the base columns for a custom entity schema. To learn more, check out the SQLAlchemy documentation [here](https://docs.sqlalchemy.org/en/20/orm/declarative_mixins.html).
 
 ### Schema Properties: [class](https://github.com/dynotx/liminal-orm/blob/main/liminal/orm/schema_properties.py)
 
@@ -233,21 +235,23 @@ If there are columns that are entity links, that means the value of the column i
 # single_relationship is used for a non-multi field where there is a one-to-one relationship from the current class to the target class.
 from liminal.orm.relationship import single_relationship, multi_relationship
 
-single_relationship(target_class_name: str, entity_link_field: Column, backref: str | None = None) -> RelationshipProperty
+single_relationship(target_class_name: str, entity_link_field: SqlColumn | Mapped[Any], backref: str | None = None) -> RelationshipProperty
 
 # multi_relationship is used for a multi field where there is a "one-to-many" relationship from the current class to the target class.
 # NOTE: This is not a normal one-to-many relationship with an associated table. The multi field is represented as a list of entity ids.
-multi_relationship(target_class_name: str, entity_link_field: Column) -> RelationshipProperty
+multi_relationship(target_class_name: str, entity_link_field: SqlColumn | Mapped[Any]) -> property
 ```
 
 !!! question "How do I access the joined entity or entities?"
 
     ```python
+    from sqlalchemy import select
+
     connection = BenchlingConnection(...)
     benchling_service = BenchlingService(connection, use_db=True)
 
     with benchling_service as session:
-        pizza_entity = session.query(Pizza).first()
+        pizza_entity = session.scalars(select(Pizza)).first()
 
         # NOTE: Accessing the relationship entities must be done within the session context.
         dough = pizza_entity.dough_entity

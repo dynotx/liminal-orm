@@ -14,8 +14,6 @@ correspond with the properties shown on the Benchling website. This is how Limin
 Below, we will go through the different components of defining a results schema class.
 
 ```python
-from sqlalchemy import Column as SqlColumn
-
 from liminal.enums import BenchlingFieldType
 from liminal.orm.base_results_model import BaseResultsModel
 from liminal.orm.column import Column
@@ -25,9 +23,9 @@ from liminal.orm.results_schema_properties import ResultsSchemaProperties
 class PizzaCookingProcess(BaseResultsModel):
     __schema_properties__ = ResultsSchemaProperties(name="Pizza Cooking Process", warehouse_name="pizza_cooking_process")
 
-    pizza: SqlColumn = Column(name="pizza", type=BenchlingFieldType.ENTITY_LINK, required=True)
-    cooking_method: SqlColumn = Column(name="cooking_method", type=BenchlingFieldType.TEXT, required=True)
-    expected_cooking_time: SqlColumn = Column(name="expected_cooking_time", type=BenchlingFieldType.DECIMAL, required=True)
+    pizza = Column(name="pizza", type=BenchlingFieldType.ENTITY_LINK, required=True)
+    cooking_method = Column(name="cooking_method", type=BenchlingFieldType.TEXT, required=True)
+    expected_cooking_time = Column(name="expected_cooking_time", type=BenchlingFieldType.DECIMAL, required=True)
 
     def __init__(
         self,
@@ -42,14 +40,16 @@ class PizzaCookingProcess(BaseResultsModel):
 
 ## Data Access & Validation
 
-If you have warehouse access, you can access data from results schemas by using [SQLAlchemy's standard query interface](https://docs.sqlalchemy.org/en/14/orm/queryguide.html) or the built in base class functions Liminal provides.
+If you have warehouse access, you can access data from results schemas by using [SQLAlchemy's standard query interface](https://docs.sqlalchemy.org/en/20/orm/queryguide/index.html) or the built in base class functions Liminal provides.
 
 ```python
+from sqlalchemy import select
+
 from ..pizza_cooking_process import PizzaCookingProcess
 
 # Standard SQLAlchemy query
 with BenchlingService(benchling_connection, with_db=True) as session:
-    all_results = session.query(PizzaCookingProcess).all()
+    all_results = session.scalars(select(PizzaCookingProcess)).all()
 
 # Liminal base class functions
 with BenchlingService(benchling_connection, with_db=True) as session:
