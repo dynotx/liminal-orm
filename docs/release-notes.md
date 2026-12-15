@@ -1,5 +1,34 @@
 For full release notes, please visit the [GitHub Releases page](https://github.com/dynotx/liminal-orm/releases). Release versions follow [semantic versioning](https://semver.org/). This page will document migration steps needed for major and minor version changes.
 
+## v5.3.0
+
+[![github](https://img.shields.io/badge/github-v5.3.0-blue)](https://github.com/dynotx/liminal-orm/releases/tag/5.3.0) [![pypi](https://img.shields.io/pypi/v/liminal-orm/5.3.0.svg)](https://pypi.org/project/liminal-orm/5.3.0/)
+
+### 🗒️ Summary
+
+Liminal v5.3.0 adds support for SQLAlchemy 2.0 while maintaining backwards compatibility for SQLAlchemy 1.4. The new dependency range is (`sqlalchemy>=1.4.53,<3`).
+
+- Internal ORM model (`BaseModel`, `BaseResultsModel`, mixins, and base tables) have had their columns migrated to SQLAlchemy 2.0 `Mapped` / `mapped_column` typing while maintaining full backwards compatibility for SQLAlchemy 1.4. For example:
+```python
+class User(BaseModel):
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(50))
+```
+
+- Liminal's declarative `Base` implements `__allow_unmapped__ = True`, ignoring non-`Mapped[]` annotations for columns. This allows users on SQLAlchemy 1.4 to continue annotating columns with `: SqlColumn = Column(...)`. However, this type annotation is no longer needed and newly generated schema files from `liminal generate-files` no longer produce the `: SqlColumn` annotation.
+
+!!! warning "SQLAlchemy 1.4 Deprecation in Liminal v6"
+    Liminal will remove SQLAlchemy 1.4 support in **Liminal v6**. A `FutureWarning` is emitted when Liminal users are using SQLAlchemy 1.4, and it is recommended to upgrade to SQLAlchemy 2.0 in your environment.
+
+### 🚀 Upgrade Steps
+1. Run `uv add liminal-orm@5.3.0` or `pip install liminal-orm==5.3.0` to upgrade.
+2. If you are using SQLAlchemy 1.4, Liminal will continue to be compatible for you! However,it is recommended to upgrade to SQLAlchemy 2.0 in your environment. See the [SQLAlchemy 2.0 migration guide](https://docs.sqlalchemy.org/en/20/changelog/migration_20.html) for full details.
+
+
+#### PRs
+- PR [#289](https://github.com/dynotx/liminal-orm/pull/289): widens SQLAlchemy dependency to `<3` and adds SQLAlchemy 2.0 compatibility alongside 1.4.
+- PR [#288](https://github.com/dynotx/liminal-orm/pull/288): upgrades the dev environment and internal ORM models to SQLAlchemy 2.0 `Mapped` / `mapped_column` typing.
+
 ## v5.2.0
 
 [![github](https://img.shields.io/badge/github-v5.2.0-blue)](https://github.com/dynotx/liminal-orm/releases/tag/5.2.0) [![pypi](https://img.shields.io/pypi/v/liminal-orm/5.2.0.svg)](https://pypi.org/project/liminal-orm/5.2.0/)
