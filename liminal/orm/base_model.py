@@ -218,7 +218,7 @@ class BaseModel(Generic[T], Base):
         """Returns a dictionary of all benchling columns in the class. Benchling Column saves an instance of itself to the sqlalchemy Column info property.
         This function retrieves the info property and returns a dictionary of the columns.
         """
-        fields_to_exclude = []
+        fields_to_exclude: list[str] = []
         if exclude_base_columns:
             for base_model in cls.__bases__:
                 fields_to_exclude.extend(
