@@ -14,12 +14,11 @@ from sqlalchemy.orm import (
     Session,
     declared_attr,
     relationship,
-    mapped_column,
 )
 
 from liminal.base.base_validation_filters import BaseValidatorFilters
 from liminal.connection.benchling_service import BenchlingService
-from liminal.orm.base import Base
+from liminal.orm.base import Base, mapped_column
 from liminal.orm.base_tables.user import User
 from liminal.orm.results_schema_properties import ResultsSchemaProperties
 from liminal.results_schemas.utils import list_benchling_results_schemas_v2_cached
