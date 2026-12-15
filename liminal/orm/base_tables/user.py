@@ -1,22 +1,22 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
 
-from sqlalchemy import DATETIME, Boolean, Column, String
+from sqlalchemy import DATETIME, Boolean, String
+from sqlalchemy.orm import Mapped
 
-from liminal.orm.base import Base
+from liminal.orm.base import Base, mapped_column
 
 
 class User(Base):
     __tablename__ = "user$raw"
 
-    id: Any = Column(String, nullable=False, primary_key=True)
-    created_at: Any = Column(DATETIME, nullable=False)
-    email: Any = Column(String, nullable=False)
-    handle: Any = Column(String, nullable=False)
-    is_suspended: Any = Column(Boolean, nullable=False)
-    name: Any = Column(String, nullable=False)
+    id: Mapped[str] = mapped_column(String, nullable=False, primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DATETIME, nullable=False)
+    email: Mapped[str] = mapped_column(String, nullable=False)
+    handle: Mapped[str] = mapped_column(String, nullable=False)
+    is_suspended: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    name: Mapped[str] = mapped_column(String, nullable=False)
 
     def __init__(
         self,

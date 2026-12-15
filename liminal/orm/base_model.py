@@ -11,11 +11,9 @@ from sqlalchemy import DATETIME, Boolean, ForeignKey, String
 from sqlalchemy import Column as SqlColumn
 from sqlalchemy.orm import (
     Mapped,
-    MappedColumn,
     Query,
     Session,
     declared_attr,
-    mapped_column,
     relationship,
 )
 
@@ -27,7 +25,7 @@ from liminal.enums import BenchlingNamingStrategy
 from liminal.enums.benchling_entity_type import BenchlingEntityType
 from liminal.enums.sequence_constraint import SequenceConstraint
 from liminal.mappers import map_entity_type_to_valid_field_types
-from liminal.orm.base import Base
+from liminal.orm.base import Base, mapped_column
 from liminal.orm.base_tables.user import User
 from liminal.orm.name_template import NameTemplate
 from liminal.orm.name_template_parts import FieldPart
@@ -224,11 +222,9 @@ class BaseModel(Generic[T], Base):
         if exclude_base_columns:
             for base_model in cls.__bases__:
                 fields_to_exclude.extend(
-                    [
-                        c.name if isinstance(c, SqlColumn) else c.column.name
-                        for c in base_model.__dict__.values()
-                        if isinstance(c, (SqlColumn, MappedColumn))
-                    ]
+                    col.name
+                    for c in base_model.__dict__.values()
+                    if isinstance(col := getattr(c, "column", c), SqlColumn)
                 )
             fields_to_exclude.append("creator_id$")
         columns = [c for c in cls.__table__.columns if c.name not in fields_to_exclude]

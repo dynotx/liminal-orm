@@ -1,34 +1,46 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
 
-from sqlalchemy import Column, ForeignKey
+from sqlalchemy import ForeignKey
+from sqlalchemy.orm import Mapped
 from sqlalchemy.types import DATETIME, Boolean, String
 
-from liminal.orm.base import Base
+from liminal.orm.base import Base, mapped_column
 from liminal.orm.relationship import single_relationship
 
 
 class RegistryEntity(Base):
     __tablename__ = "registry_entity$raw"
 
-    id: Any = Column("id", String, nullable=True, primary_key=True)
-    archived: Any = Column("archived$", Boolean, nullable=True)
-    archive_purpose: Any = Column("archive_purpose$", String, nullable=True)
-    created_at: Any = Column("created_at", DATETIME, nullable=True)
-    creator_id: Any = Column(
+    id: Mapped[str | None] = mapped_column(
+        "id", String, nullable=True, primary_key=True
+    )
+    archived: Mapped[bool | None] = mapped_column("archived$", Boolean, nullable=True)
+    archive_purpose: Mapped[str | None] = mapped_column(
+        "archive_purpose$", String, nullable=True
+    )
+    created_at: Mapped[datetime | None] = mapped_column(
+        "created_at", DATETIME, nullable=True
+    )
+    creator_id: Mapped[str | None] = mapped_column(
         "creator_id", String, ForeignKey("user$raw.id"), nullable=True
     )
-    file_registry_id: Any = Column("file_registry_id", String, nullable=True)
-    folder_id: Any = Column("folder_id", String, nullable=True)
-    modified_at: Any = Column("modified_at", DATETIME, nullable=True)
-    name: Any = Column("name", String, nullable=True)
-    project_id: Any = Column("project_id", String, nullable=True)
-    schema_id: Any = Column("schema_id", String, nullable=True)
-    source_id: Any = Column("source_id", String, nullable=True)
-    url: Any = Column("url", String, nullable=True)
-    validation_status: Any = Column("validation_status", String, nullable=True)
+    file_registry_id: Mapped[str | None] = mapped_column(
+        "file_registry_id", String, nullable=True
+    )
+    folder_id: Mapped[str | None] = mapped_column("folder_id", String, nullable=True)
+    modified_at: Mapped[datetime | None] = mapped_column(
+        "modified_at", DATETIME, nullable=True
+    )
+    name: Mapped[str | None] = mapped_column("name", String, nullable=True)
+    project_id: Mapped[str | None] = mapped_column("project_id", String, nullable=True)
+    schema_id: Mapped[str | None] = mapped_column("schema_id", String, nullable=True)
+    source_id: Mapped[str | None] = mapped_column("source_id", String, nullable=True)
+    url: Mapped[str | None] = mapped_column("url", String, nullable=True)
+    validation_status: Mapped[str | None] = mapped_column(
+        "validation_status", String, nullable=True
+    )
 
     creator = single_relationship("User", creator_id)
 
