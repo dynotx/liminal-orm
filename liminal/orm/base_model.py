@@ -2,14 +2,20 @@ from __future__ import annotations
 
 import inspect
 import logging
+from datetime import datetime
 from types import FunctionType
-from typing import TYPE_CHECKING, Any, Generic, Type, TypeVar  # noqa: UP035
+from typing import TYPE_CHECKING, Any, Generic, Type, TypeVar, cast  # noqa: UP035
 
 import pandas as pd  # type: ignore
 from sqlalchemy import DATETIME, Boolean, ForeignKey, String
 from sqlalchemy import Column as SqlColumn
-from sqlalchemy.orm import Mapped, Query, Session, relationship
-from sqlalchemy.orm.decl_api import declared_attr
+from sqlalchemy.orm import (
+    Mapped,
+    Query,
+    Session,
+    declared_attr,
+    relationship,
+)
 
 from liminal.base.base_dropdown import BaseDropdown
 from liminal.base.base_validation_filters import BaseValidatorFilters
@@ -19,7 +25,7 @@ from liminal.enums import BenchlingNamingStrategy
 from liminal.enums.benchling_entity_type import BenchlingEntityType
 from liminal.enums.sequence_constraint import SequenceConstraint
 from liminal.mappers import map_entity_type_to_valid_field_types
-from liminal.orm.base import Base
+from liminal.orm.base import Base, mapped_column
 from liminal.orm.base_tables.user import User
 from liminal.orm.name_template import NameTemplate
 from liminal.orm.name_template_parts import FieldPart
@@ -157,25 +163,33 @@ class BaseModel(Generic[T], Base):
 
     @declared_attr
     def creator_id(cls) -> Mapped[str | None]:
-        return SqlColumn(
+        return mapped_column(
             "creator_id$", String, ForeignKey("user$raw.id"), nullable=True
         )
 
     @declared_attr
-    def creator(cls) -> Mapped[Any]:
-        return relationship("User", foreign_keys=[cls.creator_id])
+    def creator(cls) -> Mapped[User | None]:
+        return relationship("User", foreign_keys=[cast(Any, cls.creator_id)])
 
-    id = SqlColumn("id", String, nullable=True, primary_key=True)
-    archived = SqlColumn("archived$", Boolean, nullable=True)
-    archive_purpose = SqlColumn("archive_purpose$", String, nullable=True)
-    created_at = SqlColumn("created_at$", DATETIME, nullable=True)
-    folder_id = SqlColumn("folder_id$", String, nullable=True)
-    modified_at = SqlColumn("modified_at$", DATETIME, nullable=True)
-    name = SqlColumn("name$", String, nullable=True)
-    schema = SqlColumn("schema", String, nullable=True)
-    schema_id = SqlColumn("schema_id$", String, nullable=True)
-    source_id = SqlColumn("source_id", String, nullable=True)
-    url = SqlColumn("url$", String, nullable=True)
+    id: Mapped[str | None] = mapped_column(
+        "id", String, nullable=True, primary_key=True
+    )
+    archived: Mapped[bool | None] = mapped_column("archived$", Boolean, nullable=True)
+    archive_purpose: Mapped[str | None] = mapped_column(
+        "archive_purpose$", String, nullable=True
+    )
+    created_at: Mapped[datetime | None] = mapped_column(
+        "created_at$", DATETIME, nullable=True
+    )
+    folder_id: Mapped[str | None] = mapped_column("folder_id$", String, nullable=True)
+    modified_at: Mapped[datetime | None] = mapped_column(
+        "modified_at$", DATETIME, nullable=True
+    )
+    name: Mapped[str | None] = mapped_column("name$", String, nullable=True)
+    schema: Mapped[str | None] = mapped_column("schema", String, nullable=True)
+    schema_id: Mapped[str | None] = mapped_column("schema_id$", String, nullable=True)
+    source_id: Mapped[str | None] = mapped_column("source_id", String, nullable=True)
+    url: Mapped[str | None] = mapped_column("url$", String, nullable=True)
 
     @classmethod
     def get_all_subclasses(cls, names: set[str] | None = None) -> list[Type[BaseModel]]:  # noqa: UP006
@@ -204,15 +218,13 @@ class BaseModel(Generic[T], Base):
         """Returns a dictionary of all benchling columns in the class. Benchling Column saves an instance of itself to the sqlalchemy Column info property.
         This function retrieves the info property and returns a dictionary of the columns.
         """
-        fields_to_exclude = []
+        fields_to_exclude: list[str] = []
         if exclude_base_columns:
             for base_model in cls.__bases__:
                 fields_to_exclude.extend(
-                    [
-                        c.name
-                        for c in base_model.__dict__.values()
-                        if isinstance(c, SqlColumn)
-                    ]
+                    col.name
+                    for c in base_model.__dict__.values()
+                    if isinstance(col := getattr(c, "column", c), SqlColumn)
                 )
             fields_to_exclude.append("creator_id$")
         columns = [c for c in cls.__table__.columns if c.name not in fields_to_exclude]

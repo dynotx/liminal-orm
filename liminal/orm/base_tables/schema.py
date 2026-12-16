@@ -1,18 +1,28 @@
-from sqlalchemy import Column
+from __future__ import annotations
+
+from sqlalchemy.orm import Mapped
 from sqlalchemy.types import Boolean, String
 
-from liminal.orm.base import Base
+from liminal.orm.base import Base, mapped_column
 
 
 class Schema(Base):
     __tablename__ = "schema$raw"
 
-    id = Column("id", String, nullable=True, primary_key=True)
-    schema_type = Column("schema_type", String, nullable=True)
-    name = Column("name", String, nullable=True)
-    system_name = Column("system_name", String, nullable=True)
-    archived = Column("archived$", Boolean, nullable=True)
-    archive_purpose = Column("archive_purpose$", String, nullable=True)
+    id: Mapped[str | None] = mapped_column(
+        "id", String, nullable=True, primary_key=True
+    )
+    schema_type: Mapped[str | None] = mapped_column(
+        "schema_type", String, nullable=True
+    )
+    name: Mapped[str | None] = mapped_column("name", String, nullable=True)
+    system_name: Mapped[str | None] = mapped_column(
+        "system_name", String, nullable=True
+    )
+    archived: Mapped[bool | None] = mapped_column("archived$", Boolean, nullable=True)
+    archive_purpose: Mapped[str | None] = mapped_column(
+        "archive_purpose$", String, nullable=True
+    )
 
     def __init__(
         self,

@@ -63,7 +63,7 @@ class BenchlingValidatorReport(BaseModel):
         cls,
         valid: bool,
         level: ValidationSeverity,
-        entity: type["BenchlingBaseModel"],
+        entity: "BenchlingBaseModel",
         validator_name: str,
         message: str | None = None,
         **kwargs: Any,

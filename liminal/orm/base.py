@@ -1,6 +1,11 @@
 from sqlalchemy import MetaData
 from sqlalchemy.orm import declarative_base
 
+try:
+    from sqlalchemy.orm import mapped_column
+except ImportError:  # SQLAlchemy 1.4
+    from sqlalchemy import Column as mapped_column  # type: ignore[assignment]
+
 # This is necessary for SQLAlchemy, all DBmodels inherit from Base, either directly or indirectly.
 # apply a naming convention to the metadata instance (for use in alembic revisions)
 
@@ -14,7 +19,7 @@ convention = {
 
 
 class _Base:
-    # Liminal models annotate columns as `name: SqlColumn = Column(...)`, including generated
+    # Legacy Liminal models annotate columns as `name: SqlColumn = Column(...)`, including generated
     # model files. SQLAlchemy 2.0 rejects non-`Mapped[]` annotations on mapped attributes unless
     # this flag is set; SQLAlchemy 1.4 ignores it. Keeps existing user models working on both.
     __allow_unmapped__ = True
@@ -22,3 +27,5 @@ class _Base:
 
 meta = MetaData(naming_convention=convention)
 Base = declarative_base(metadata=meta, cls=_Base)
+
+__all__ = ["Base", "convention", "mapped_column", "meta"]

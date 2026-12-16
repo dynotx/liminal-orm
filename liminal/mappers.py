@@ -266,7 +266,7 @@ def map_benchling_type_to_python_type(benchling_type: BenchlingFieldType) -> typ
 
 def map_benchling_type_to_sql_alchemy_type(
     benchling_type: BenchlingFieldType,
-) -> TypeEngine:
+) -> type[TypeEngine]:
     benchling_to_sql_alchemy_type_map = {
         BenchlingFieldType.DATE: DateTime,
         BenchlingFieldType.DATETIME: DateTime,
