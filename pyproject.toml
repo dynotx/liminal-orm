@@ -56,7 +56,7 @@ dev = [
     "pytest>=8.3.3,<9",
     "ruff>=0.6.9,<0.7",
     "tornado==6.5.0",
-    "zensical>=0.1.6,<0.2; python_version >= '3.11'",
+    "zensical>=0.1.6; python_version >= '3.11'",
 ]
 
 [tool.hatch.build.targets.sdist]

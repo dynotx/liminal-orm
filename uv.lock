@@ -639,7 +639,7 @@ dev = [
     { name = "pytest", specifier = ">=8.3.3,<9" },
     { name = "ruff", specifier = ">=0.6.9,<0.7" },
     { name = "tornado", specifier = "==6.5.0" },
-    { name = "zensical", marker = "python_full_version >= '3.11'", specifier = ">=0.1.6,<0.2" },
+    { name = "zensical", marker = "python_full_version >= '3.11'", specifier = ">=0.1.6" },
 ]
 
 [[package]]
