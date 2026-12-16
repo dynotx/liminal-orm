@@ -1,4 +1,4 @@
-from typing import Any, Type  # noqa: UP035
+from typing import TYPE_CHECKING, Any, Type  # noqa: UP035
 
 from sqlalchemy.sql.schema import Column as SqlColumn
 from sqlalchemy.sql.schema import ForeignKey
@@ -41,6 +41,14 @@ class Column(SqlColumn):
     _archived : bool = False
         Whether the field is archived.
     """
+
+    inherit_cache = True
+
+    if TYPE_CHECKING:
+
+        def __get__(self, instance: Any, owner: Any) -> Any: ...
+
+        def __set__(self, instance: object, value: Any) -> None: ...
 
     def __init__(
         self,
@@ -118,9 +126,11 @@ class Column(SqlColumn):
             foreign_key = ForeignKey(f"{entity_link}$raw.id")
         if _warehouse_name:
             kwargs["name"] = _warehouse_name
+        args: list[Any] = [self.sqlalchemy_type]
+        if foreign_key is not None:
+            args.append(foreign_key)
         super().__init__(
-            self.sqlalchemy_type,
-            foreign_key,
+            *args,
             nullable=not required,
             info={"benchling_properties": properties},
             **kwargs,
