@@ -77,8 +77,8 @@ With warehouse access, you can also create custom validation rules and run them 
 
 ### Column: [class](https://github.com/dynotx/liminal-orm/blob/main/liminal/orm/column.py)
 
-Same as entity schemas, results schemas use the same `Column` class. Refer to the [Columns](../reference/entity-schemas.md#column) section within the entity schema reference page for more information on how to define columns.
+Same as entity schemas, results schemas use the same `Column` class. Refer to the [Columns](../reference/entity-schemas.md#column-class) section within the entity schema reference page for more information on how to define columns.
 
 ### Relationships: [module](https://github.com/dynotx/liminal-orm/blob/main/liminal/orm/relationship.py)
 
-Same as entity schemas, results schemas can have relationships. Refer to the [Relationships](../reference/entity-schemas.md#relationships) section within the entity schema reference page for more information on how to define SQLAlchemy relationships.
+Same as entity schemas, results schemas can have relationships. Refer to the [Relationships](../reference/entity-schemas.md#relationships-module) section within the entity schema reference page for more information on how to define SQLAlchemy relationships.

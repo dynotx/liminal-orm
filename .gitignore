@@ -13,7 +13,7 @@ wheels/
 .DS_store
 **/*.ipynb
 
-# mkdocs documentation
+# docs build output
 site/
 
 # for local testing
