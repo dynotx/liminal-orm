@@ -51,12 +51,12 @@ liminal = "liminal.cli.cli:app"
 [dependency-groups]
 dev = [
     "ipykernel>=6.29.5,<7",
-    "mkdocs-material>=9.5.41,<10",
     "mypy>=1.1.1,<2",
     "pre-commit>=4.0.1,<5",
     "pytest>=8.3.3,<9",
     "ruff>=0.6.9,<0.7",
     "tornado==6.5.0",
+    "zensical>=0.1.6; python_version >= '3.11'",
 ]
 
 [tool.hatch.build.targets.sdist]

@@ -5,7 +5,7 @@ Liminal provides an SKILL.md file that instructs AI agents how to safely manage 
 
 ## Download
 
-<a href="../../assets/SKILL.md" download="SKILL.md">Download SKILL.md</a>, then copy it into your repository at the following locations:
+<a href="https://dynotx.github.io/liminal-orm/assets/SKILL.md" download="SKILL.md">Download SKILL.md</a>, then copy it into your repository at the following locations:
 
 ## Codex
 

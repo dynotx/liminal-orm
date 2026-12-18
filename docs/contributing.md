@@ -40,7 +40,7 @@ Liminal uses [`pre-commit`](https://pre-commit.com/) hooks for enforcing formatt
 
 Please include tests when adding new functionality. Liminal uses [`pytest`](https://docs.pytest.org/en/stable/) for testing. Run this using `pytest liminal/` to run all tests. All tests must pass in order to merge in a Pull Request.
 
-If making changes to the documentation (which is created using [`MKDocs-material`](https://squidfunk.github.io/mkdocs-material/)). Locally host and get a live preview of the website using `mkdocs serve`.
+If making changes to the documentation (which is created using [Zensical](https://zensical.org/)). Locally host and get a live preview of the website using `zensical serve`.
 
 ## Making a Pull Request
 
