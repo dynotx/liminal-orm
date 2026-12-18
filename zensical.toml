@@ -1,0 +1,75 @@
+[project]
+site_name = "Liminal ORM"
+site_url = "https://dynotx.github.io/liminal-orm/"
+repo_url = "https://github.com/dynotx/liminal-orm"
+repo_name = "dynotx/liminal-orm"
+nav = [
+  { "Home" = "index.md" },
+  { "Getting Started" = [
+    "getting-started/prerequisites.md",
+    "getting-started/installation.md",
+    "getting-started/setup.md",
+    "getting-started/first-migration.md",
+    "getting-started/downgrading.md",
+    "getting-started/synchronizing-results-schemas.md",
+    "getting-started/video-tutorials.md",
+    { "AI Agent Skill" = "getting-started/ai-agent-skill.md" },
+  ] },
+  { "Reference" = [
+    "reference/benchling-connection.md",
+    "reference/benchling-session.md",
+    "reference/dropdowns.md",
+    "reference/entity-schemas.md",
+    "reference/results-schemas.md",
+    "reference/validation.md",
+    "reference/revision-file.md",
+    "reference/operations.md",
+  ] },
+  { "Blog" = [
+    { "DynoTx Recommended SOP" = "blog/dynotx-recommended-sop.md" },
+  ] },
+  { "Contributing" = ["contributing.md"] },
+  { "Future Direction" = ["future-direction.md"] },
+  { "Release Notes" = ["release-notes.md"] },
+]
+
+[project.extra.analytics]
+provider = "google"
+property = "G-Z8YQTKP7B6"
+
+[project.theme]
+variant = "classic"
+custom_dir = "docs/theme"
+logo = "assets/logo.png"
+features = [
+  "navigation.tabs",
+  "navigation.tabs.sticky",
+  "navigation.top",
+  "content.code.copy",
+  "content.code.select",
+  "search.highlight",
+  "content.tabs.link",
+  "header.autohide",
+  "navigation.footer",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "indigo"
+accent = "pink"
+toggle.icon = "material/weather-night"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "indigo"
+accent = "pink"
+toggle.icon = "material/weather-sunny"
+toggle.name = "Switch to dark mode"
+
+[project.markdown_extensions]
+admonition = {}
+pymdownx.details = {}
+pymdownx.superfences = {}

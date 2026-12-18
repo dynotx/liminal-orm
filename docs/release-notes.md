@@ -119,13 +119,13 @@ In your env.py file, internal_api_admin_email and internal_api_admin_password no
 
 ### 🗒️ Summary
 
-The v4.0.0 brings the ability to define results schemas in code using Liminal. Results tables are used to capture experimental and assay data in lab notebooks. With a single command, you can define all of your results schemas as classes in your codebase using Liminal's framework. This enables a simple and strongly-typed way of accessing this data, and the ability to create custom validation rules for your results. For full details, check out the [results schemas](../reference/results-schemas) documentation! This release also adds functionality to the `liminal generate-files` command to allow for more flexibility (run `liminal generate-files --help` for full details). Support for deprecated features has been extended to the release of v5.0.0.
+The v4.0.0 brings the ability to define results schemas in code using Liminal. Results tables are used to capture experimental and assay data in lab notebooks. With a single command, you can define all of your results schemas as classes in your codebase using Liminal's framework. This enables a simple and strongly-typed way of accessing this data, and the ability to create custom validation rules for your results. For full details, check out the [results schemas](reference/results-schemas.md) documentation! This release also adds functionality to the `liminal generate-files` command to allow for more flexibility (run `liminal generate-files --help` for full details). Support for deprecated features has been extended to the release of v5.0.0.
 
 ### Upgrade Steps
 
 - PR [#133](https://github.com/dynotx/liminal-orm/pull/133): results schemas!
 
-1. **Upgrade step**: Follow the getting started guide to [generate your results schema classes](../getting-started/synchronizing-results-schemas/).
+1. **Upgrade step**: Follow the getting started guide to [generate your results schema classes](getting-started/synchronizing-results-schemas.md).
 
 ## v3.2.0
 
@@ -151,7 +151,7 @@ There are no upgrade steps for this release, but there are deprecation warnings 
 
 - The local `_CURRENT_REVISION_ID` variable is now longer used and should be deleted from your env.py file.
 
-- The multi_relationship function arguments have changed, and should be updated accordingly. See the [multi_relationship](../reference/entity-schemas/#relationships-module) documentation for full details.
+- The multi_relationship function arguments have changed, and should be updated accordingly. See the [multi_relationship](reference/entity-schemas.md#relationships-module) documentation for full details.
 
 ## v3.1.0
 
@@ -165,7 +165,7 @@ This release adds the ability to define tenant-specific configuration flags for 
 
 - PR [#120](https://github.com/dynotx/liminal-orm/pull/120): adds ability to define tenant-specific configuration flags for entity schemas.
 
-1. **Upgrade step**: Remove the `warehouse_access` parameter from the `BenchlingConnection` object. Set the `config_flags` parameter on your `BenchlingConnection` object(s) to a `TenantConfigFlags` object. See documentation for [BenchlingConnection](../reference/benchling-connection) for full details.
+1. **Upgrade step**: Remove the `warehouse_access` parameter from the `BenchlingConnection` object. Set the `config_flags` parameter on your `BenchlingConnection` object(s) to a `TenantConfigFlags` object. See documentation for [BenchlingConnection](reference/benchling-connection.md) for full details.
 
 ## v3.0.0
 
