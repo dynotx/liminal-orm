@@ -3,6 +3,8 @@
 The BenchlingService class takes in a BenchlingConnection object and is used to directly interact with Benchling's SDK and Postgres warehouse. This class is surfaced for users so that there is one standard interface for interacting with Benchling around your codebase. Liminal's BenchlingService handles all session management and is a subclass of Benchling's SDK, so all functionality of Benchling's SDK is available.
 
 ```python
+from sqlalchemy import select
+
 from liminal.connection import BenchlingConnection
 from liminal.connection import BenchlingService
 
@@ -16,7 +18,7 @@ entity = benchling_service.custom_entities.get_by_id("my-entity-id")
 
 # Use to query Postgres warehouse using SQLAlchemy
 with benchling_service() as session:
-    entity = session.query(Pizza).all()
+    entities = session.scalars(select(Pizza)).all()
 ```
 
 ### Parameters
