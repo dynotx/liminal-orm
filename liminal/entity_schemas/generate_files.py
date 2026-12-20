@@ -129,9 +129,10 @@ def generate_all_entity_schema_files(
             )
             column_strings.append(column_string)
             if col.required and col.type:
-                init_strings.append(
-                    f"""{TAB}{col_name}: {map_benchling_type_to_python_type(col.type).__name__},"""
-                )
+                py_type = map_benchling_type_to_python_type(col.type).__name__
+                if col.is_multi:
+                    py_type = f"list[{py_type}]"
+                init_strings.append(f"""{TAB}{col_name}: {py_type},""")
 
             if (
                 col.type == BenchlingFieldType.DATE
@@ -162,9 +163,10 @@ def generate_all_entity_schema_files(
         for wh_col_name, col in columns.items():
             col_name = to_python_identifier(wh_col_name)
             if not col.required and col.type:
-                init_strings.append(
-                    f"""{TAB}{col_name}: {map_benchling_type_to_python_type(col.type).__name__} | None = None,"""
-                )
+                py_type = map_benchling_type_to_python_type(col.type).__name__
+                if col.is_multi:
+                    py_type = f"list[{py_type}]"
+                init_strings.append(f"""{TAB}{col_name}: {py_type} | None = None,""")
         init_strings.append("):")
         for col_name in [to_python_identifier(n) for n in columns.keys()]:
             init_strings.append(f"{TAB}self.{col_name} = {col_name}")

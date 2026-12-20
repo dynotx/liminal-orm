@@ -57,11 +57,13 @@ class BaseDropdown(ABC):
         )
 
     @classmethod
-    def validate(cls, *values: str | None) -> None:
-        err_values = []
+    def validate(cls, *values: str | list[str] | None) -> None:
+        err_values: list[str] = []
         for value in values:
-            if value and value not in cls.__allowed_values__:
-                err_values.append(value)
+            items = value if isinstance(value, list) else ([value] if value else [])
+            for item in items:
+                if item and item not in cls.__allowed_values__:
+                    err_values.append(item)
         if len(err_values) > 0:
             raise ValueError(
                 f"{', '.join(err_values)} are not valid {cls.__benchling_name__} dropdown values."
