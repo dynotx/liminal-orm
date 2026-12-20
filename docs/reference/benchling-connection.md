@@ -39,6 +39,9 @@ connection = BenchlingConnection(
 
     The connection string for the warehouse.
 
+    !!! note
+        Starting in SQLAlchemy 2.1, bare `postgresql://` prefixes default to `psycopg` (v3) instead of `psycopg2`. Unless an explicit driver is specified (ex: `postgresql+psycopg://`), Liminal will automatically default the connection string to `postgresql+psycopg2`.
+
 - **fieldsets: bool = False**
 
     Whether your Benchling tenant has access to fieldsets.

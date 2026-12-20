@@ -8,7 +8,7 @@ from benchling_sdk.benchling import Benchling, BenchlingApiClientDecorator
 from benchling_sdk.helpers.retry_helpers import RetryStrategy
 from pydantic import BaseModel
 from sqlalchemy import create_engine
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import URL, Engine, make_url
 from sqlalchemy.orm import Session, configure_mappers
 
 from liminal.base.properties.base_field_properties import BaseFieldProperties
@@ -40,6 +40,21 @@ class RegistryRef(BaseModel):
 
 class AmbiguousRegistryError(ValueError):
     """A lookup matched objects that may sit in different registries, and the connection doesn't name one."""
+
+
+def _resolve_warehouse_url(connection_string: str) -> URL:
+    """Resolve the SQLAlchemy URL for the Benchling Postgres warehouse.
+
+    Starting in SQLAlchemy 2.1, bare `postgresql://` prefixes default to `psycopg`
+    (v3) instead of `psycopg2`. Normalizes bare `postgresql://` / `postgres://` URLs
+    to `postgresql+psycopg2` so SQLAlchemy 1.4, 2.0, and 2.1 all use Liminal's
+    `psycopg2-binary` dependency consistently, while still honoring any explicitly
+    specified driver (e.g. `postgresql+psycopg://`).
+    """
+    url = make_url(connection_string)
+    if url.drivername in ("postgresql", "postgres"):
+        return url.set(drivername="postgresql+psycopg2")
+    return url
 
 
 class BenchlingService(Benchling):
@@ -99,7 +114,7 @@ class BenchlingService(Benchling):
         if use_db:
             if connection.warehouse_connection_string:
                 self.engine: Engine = create_engine(
-                    connection.warehouse_connection_string
+                    _resolve_warehouse_url(connection.warehouse_connection_string)
                 )
                 configure_mappers()
                 LOGGER.info(
