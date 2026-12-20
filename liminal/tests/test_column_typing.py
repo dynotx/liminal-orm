@@ -142,6 +142,38 @@ def _check_static_types(model: _TypingTestModel, session: Session) -> None:
     results: list[int] = list(session.scalars(stmt).all())
     _ = results
 
+    # Negative cases: each line must be rejected by mypy (verified via warn_unused_ignores = true).
+    # If any Column ever regresses to Any, mypy will fail with [unused-ignore].
+    _bad_read_int: str = model.opt_int  # type: ignore[assignment]
+    _bad_read_non_null: int = model.opt_int  # type: ignore[assignment]
+    _bad_read_str: int = model.req_str  # type: ignore[assignment]
+    _bad_read_multi: str | None = model.opt_multi_dropdown  # type: ignore[assignment]
+    _bad_math = model.opt_int + 1  # type: ignore[operator]
+
+    model.req_int = "not an int"  # type: ignore[assignment]
+    model.req_int = None  # type: ignore[assignment]
+    model.req_float = "1.5"  # type: ignore[assignment]
+    model.req_bool = "true"  # type: ignore[assignment]
+    model.req_date = "2026-01-01"  # type: ignore[assignment]
+    model.req_blob = "not a dict"  # type: ignore[assignment]
+    model.req_str = None  # type: ignore[assignment]
+    model.opt_multi_dropdown = "not a list"  # type: ignore[assignment]
+    model.req_multi_blob = {"k": "v"}  # type: ignore[assignment]
+
+    _bad_cls_attr: InstrumentedAttribute[str] = _TypingTestModel.req_int  # type: ignore[assignment]
+    _bad_select: list[str] = list(
+        session.scalars(select(_TypingTestModel.opt_int)).all()  # type: ignore[arg-type]
+    )
+    _ = (
+        _bad_read_int,
+        _bad_read_non_null,
+        _bad_read_str,
+        _bad_read_multi,
+        _bad_math,
+        _bad_cls_attr,
+        _bad_select,
+    )
+
 
 def test_field_type_aliases_match_python_type_mapper() -> None:
     """Ensure every BenchlingFieldType is covered by exactly one Literal alias and matches map_benchling_type_to_python_type."""
