@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from sqlalchemy import JSON, DateTime, Float, Integer, String, Boolean
 from sqlalchemy.sql.type_api import TypeEngine
@@ -233,6 +233,28 @@ def map_entity_schema_type_to_entity_type(
     if entity_schema_type in conversion_map:
         return conversion_map[entity_schema_type]
     raise ValueError(f"Entity schema type '{entity_schema_type}' is not supported.")
+
+
+IntFieldType = Literal[BenchlingFieldType.INTEGER]
+FloatFieldType = Literal[BenchlingFieldType.DECIMAL]
+BoolFieldType = Literal[BenchlingFieldType.BOOLEAN]
+DatetimeFieldType = Literal[BenchlingFieldType.DATE, BenchlingFieldType.DATETIME]
+DictFieldType = Literal[BenchlingFieldType.BLOB_LINK, BenchlingFieldType.JSON]
+StrFieldType = Literal[
+    BenchlingFieldType.TEXT,
+    BenchlingFieldType.LONG_TEXT,
+    BenchlingFieldType.DROPDOWN,
+    BenchlingFieldType.ENTITY_LINK,
+    BenchlingFieldType.CUSTOM_ENTITY_LINK,
+    BenchlingFieldType.DNA_SEQUENCE_LINK,
+    BenchlingFieldType.AA_SEQUENCE_LINK,
+    BenchlingFieldType.TRANSLATION_LINK,
+    BenchlingFieldType.TRANSCRIPTION_LINK,
+    BenchlingFieldType.ENTRY_LINK,
+    BenchlingFieldType.MIXTURE_LINK,
+    BenchlingFieldType.STORAGE_LINK,
+    BenchlingFieldType.PART_LINK,
+]
 
 
 def map_benchling_type_to_python_type(benchling_type: BenchlingFieldType) -> type:
