@@ -202,7 +202,7 @@ def _get_entity_schemas_wh_name_to_classname(
     """
     if len(BaseModel.get_all_subclasses()) > 0:
         return {
-            s.__schema_properties__.warehouse_name: s._sa_class_manager.class_.__name__
+            s.__schema_properties__.warehouse_name: s.__name__
             for s in BaseModel.get_all_subclasses()
         }
     return {

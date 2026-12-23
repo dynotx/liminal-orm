@@ -1,8 +1,8 @@
 import warnings
-from typing import Any
+from typing import Any, cast
 
 from sqlalchemy import Column as SqlColumn
-from sqlalchemy.orm import Mapped, RelationshipProperty, object_session, relationship
+from sqlalchemy.orm import Mapped, object_session, relationship
 
 from liminal.orm.base_model import BaseModel
 from liminal.orm.column import Column
@@ -12,7 +12,7 @@ def single_relationship(
     target_class_name: str,
     entity_link_field: SqlColumn | Mapped[Any],
     backref: str | None = None,
-) -> RelationshipProperty:
+) -> Mapped[Any]:
     """Wrapper for SQLAlchemy's relationship function. Liminal's recommendation for defining a relationship from
     a class to a linked entity field. This means the representation of that field is a single entity_id.
 
@@ -90,6 +90,8 @@ def multi_relationship_deprecated(
     def getter(self: Any) -> list[Any]:
         target_table = BaseModel.get_all_subclasses(names={target_class_name})[0]
         session = object_session(self)
+        if session is None:
+            raise ValueError("No session found for the current object.")
 
         linked_entities = (
             session.query(target_table)
@@ -121,10 +123,13 @@ def multi_relationship_v2(
     def getter(self: Any) -> list[Any]:
         target_table = BaseModel.get_all_subclasses(names={target_class_name})[0]
         session = object_session(self)
+        if session is None:
+            raise ValueError("No session found for the current object.")
 
+        field_name: str = cast(Any, entity_link_field).name
         linked_entities = (
             session.query(target_table)
-            .filter(target_table.id.in_(getattr(self, entity_link_field.name)))
+            .filter(target_table.id.in_(getattr(self, field_name)))
             .all()
         )
         return linked_entities

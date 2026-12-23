@@ -155,7 +155,7 @@ class SaCompatRichModel(BaseModel, MixtureMixin):
         required=False,
         dropdown=SaCompatDropdown,
     )
-    aliased_field = Column(
+    aliased_field: Column[str | None] = Column(
         name="Aliased Field",
         type=BenchlingFieldType.TEXT,
         required=False,
@@ -191,7 +191,7 @@ def test_orm_models_relationships_queries_and_validation() -> None:
         "label",
         "child_ids",
     }
-    assert SaCompatParent._sa_class_manager.class_.__name__ == "SaCompatParent"
+    assert SaCompatParent.__mapper__.class_.__name__ == "SaCompatParent"
 
     engine = create_engine("sqlite://")
     tables: list[Any] = [
@@ -323,7 +323,8 @@ def test_orm_models_relationships_queries_and_validation() -> None:
 
         # Legacy `: SqlColumn` annotated model + EntryMixin
         selected_legacy = session.scalars(select(SaCompatLegacyAnnotated)).one()
-        assert selected_legacy.legacy_text == "still works on 2.x"
+        legacy_text: Any = selected_legacy.legacy_text
+        assert legacy_text == "still works on 2.x"
         assert selected_legacy.display_id == "EXP001"
 
         # Explicit __init__, MixtureMixin, boolean, datetime, JSON, dropdown, _warehouse_name
