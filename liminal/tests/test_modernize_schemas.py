@@ -241,7 +241,6 @@ def test_command(tmp_path: Path) -> None:
 
     # Searches the current directory by default
     assert "2 column(s) in 2 file(s)" in run().stdout
-
     assert run(str(tmp_path), "--check").returncode == 1
     assert run(str(tmp_path), "--check", "--write").returncode == 2
     assert all(file.read_text() == source for file in files)

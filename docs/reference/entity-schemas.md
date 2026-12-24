@@ -71,7 +71,7 @@ Annotating columns with `Mapped[...]` is recommended but optional. The annotatio
 | `BLOB_LINK`, `JSON` | `dict[str, Any]` |
 | All others, including dropdowns and entity links | `str` |
 
-To add annotations to existing entity schema and results schema files, run `liminal modernize-schemas [path]` to preview the changes, then run it again with `--write` to apply them. The path can be a file or a directory, and defaults to the current directory.
+To add annotations to existing entity schema and results schema files, run `liminal modernize-schemas <path>` to preview the changes, then run it again with `--write` to apply them.
 
 ## Data Access & Validation
 
