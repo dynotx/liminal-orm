@@ -1,8 +1,11 @@
+import difflib
 from pathlib import Path
 from typing import Any
 
+import typer
 from rich import print
 
+from liminal.cli.modernize_schemas import find_python_files, modernize_source
 from liminal.base.compare_operation import CompareOperation
 from liminal.connection.benchling_service import BenchlingService
 from liminal.dropdowns.compare import compare_dropdowns
@@ -47,6 +50,70 @@ def generate_all_files(
         generate_all_entity_schema_files(benchling_service, write_path, overwrite)
     if results_schemas_flag:
         generate_all_results_schema_files(benchling_service, write_path, overwrite)
+
+
+def modernize_schema_files(
+    path: Path, write: bool = False, show_diff: bool = True
+) -> int:
+    """Adds `Mapped[...]` annotations to the columns of the entity schemas and results schemas in the given path.
+
+    Parameters
+    ----------
+    path : Path
+        The schema file, or directory to search for schema files.
+    write : bool
+        Whether to write the changes to the files.
+    show_diff : bool
+        Whether to print the changes.
+
+    Returns
+    -------
+    int
+        The number of files that changed, or would change if write is False.
+    """
+    num_files = 0
+    num_columns = 0
+    skipped: list[str] = []
+    for file in find_python_files(path):
+        result = modernize_source(file.read_bytes())
+        skipped.extend(f"{file}:{line}: {reason}" for line, reason in result.skipped)
+        if not result.is_changed:
+            continue
+        num_files += 1
+        num_columns += result.num_columns
+        if show_diff:
+            for line in difflib.unified_diff(
+                result.source.decode("utf-8").splitlines(),
+                result.new_source.decode("utf-8").splitlines(),
+                str(file),
+                str(file),
+                lineterm="",
+            ):
+                color = {"+": typer.colors.GREEN, "-": typer.colors.RED}.get(line[:1])
+                typer.secho(line, fg=color)
+        if write:
+            file.write_bytes(result.new_source)
+
+    # typer.secho is used instead of rich, which would treat `[...]` in the output as markup.
+    if skipped:
+        typer.secho(
+            f"{len(skipped)} not converted. These keep working as they are, or can be annotated by hand:",
+            fg=typer.colors.YELLOW,
+        )
+        for reason in skipped:
+            typer.echo(f"  {reason}")
+    if num_files == 0:
+        typer.secho("No schema files to change.", fg=typer.colors.GREEN)
+    else:
+        summary = f"{num_columns} column(s) in {num_files} file(s)"
+        if write:
+            typer.secho(f"Annotated {summary}.", fg=typer.colors.GREEN)
+        else:
+            typer.secho(
+                f"Would annotate {summary}. Run with --write to apply.",
+                fg=typer.colors.YELLOW,
+            )
+    return num_files
 
 
 def diff_benchling_tenant(
