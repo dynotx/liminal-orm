@@ -34,20 +34,33 @@ _T = TypeVar("_T")
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import Mapped
+    from sqlalchemy.orm.attributes import InstrumentedAttribute
+    from sqlalchemy.sql.elements import SQLCoreOperations
 
     # Allows existing `field: SqlColumn = Column(...)` annotations. `Column` can't inherit from both `Mapped` and
     # `SqlColumn`, because they have conflicting method resolution orders. The tradeoff is that mypy doesn't
     # report a `Mapped[T]` annotation that doesn't match the column. Pyright does.
     _AnyBase: Any = object
 
-    # Type checkers see `Column` as `Mapped[T]`, so that `field: Mapped[T] = Column(...)` is valid and
-    # `Mapped` provides the instance, class-level and assignment types.
+    # Type checkers see `Column` as `Mapped[T]`, so that `field: Mapped[T] = Column(...)` is valid.
     class _ColumnBase(Mapped[_T], _AnyBase):
         name: str
         nullable: bool
         info: dict[Any, Any]
 
         def __init__(self, *args: Any, **kwargs: Any) -> None: ...
+
+        # These match `Mapped`, but are needed for SQLAlchemy 1.4. It isn't typed, so mypy sees `Mapped` as `Any`.
+        # The ignore is only needed on SQLAlchemy 2.1, which has another overload for `TypedColumns`.
+        @overload  # type: ignore[override, unused-ignore]
+        def __get__(self, instance: None, owner: Any) -> InstrumentedAttribute[_T]: ...
+
+        @overload
+        def __get__(self, instance: object, owner: Any) -> _T: ...
+
+        def __get__(self, instance: Any, owner: Any) -> Any: ...
+
+        def __set__(self, instance: Any, value: SQLCoreOperations[_T] | _T) -> None: ...
 
 else:
     # At runtime, `Column` is a regular sqlalchemy Column.
