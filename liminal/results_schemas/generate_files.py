@@ -8,7 +8,11 @@ from liminal.connection import BenchlingService
 from liminal.dropdowns.utils import get_benchling_dropdown_name_to_classname_map
 from liminal.entity_schemas.api import list_entity_schemas
 from liminal.enums import BenchlingFieldType
-from liminal.mappers import map_benchling_type_to_python_type
+from liminal.orm.annotations import (
+    get_mapped_annotation_string,
+    get_python_type_string,
+    is_annotation_shadowed,
+)
 from liminal.orm.base_model import BaseModel
 from liminal.results_schemas.utils import get_converted_results_schemas
 from liminal.utils import to_python_identifier, to_pascal_case, to_module_name
@@ -67,6 +71,7 @@ def generate_all_results_schema_files(
         column_strings = []
         dropdowns = []
         relationship_strings = []
+        col_names = {to_python_identifier(n) for n in field_properties_dict}
         for wh_col_name, col in field_properties_dict.items():
             col_name = to_python_identifier(wh_col_name)
             column_props = col.column_dump()
@@ -83,14 +88,20 @@ def generate_all_results_schema_files(
                     column_props_string += f"""dropdown={v},"""
                 else:
                     column_props_string += f"""{k}={v.__repr__()},"""
-            column_string = (
-                f"""{TAB}{col_name} = Column({column_props_string.rstrip(',')})"""
-            )
+            annotation_string = ""
+            if col.type:
+                annotation = get_mapped_annotation_string(
+                    col.type, col.required, col.is_multi
+                )
+                if not is_annotation_shadowed(annotation, col_names):
+                    annotation_string = f": {annotation}"
+                    import_strings.append("from sqlalchemy.orm import Mapped")
+                if "Any" in annotation:
+                    import_strings.append("from typing import Any")
+            column_string = f"""{TAB}{col_name}{annotation_string} = Column({column_props_string.rstrip(',')})"""
             column_strings.append(column_string)
             if col.required and col.type:
-                py_type = map_benchling_type_to_python_type(col.type).__name__
-                if col.is_multi:
-                    py_type = f"list[{py_type}]"
+                py_type = get_python_type_string(col.type, col.is_multi)
                 init_strings.append(f"""{TAB}{col_name}: {py_type},""")
 
             if (
@@ -124,9 +135,7 @@ def generate_all_results_schema_files(
         for wh_col_name, col in field_properties_dict.items():
             col_name = to_python_identifier(wh_col_name)
             if not col.required and col.type:
-                py_type = map_benchling_type_to_python_type(col.type).__name__
-                if col.is_multi:
-                    py_type = f"list[{py_type}]"
+                py_type = get_python_type_string(col.type, col.is_multi)
                 init_strings.append(f"""{TAB}{col_name}: {py_type} | None = None,""")
         init_strings.append("):")
         for col_name in [to_python_identifier(n) for n in field_properties_dict.keys()]:
