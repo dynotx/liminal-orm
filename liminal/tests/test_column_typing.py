@@ -82,8 +82,7 @@ class _TypingTestModel(BaseModel, CustomEntityMixin):
         is_multi=True,
         dropdown=_TypingTestDropdown,
     )
-    # Works at runtime, but type checkers see `Column` as `Mapped[T]` rather than a sqlalchemy Column.
-    legacy_annotated: SqlColumn = Column(  # type: ignore[assignment]
+    legacy_annotated: SqlColumn = Column(
         name="Legacy Annotated", type=BenchlingFieldType.TEXT, required=True
     )
 
@@ -127,27 +126,26 @@ class _MappedTypingTestModel(BaseModel, CustomEntityMixin):
 
 
 def _check_mapped_static_types(model: _MappedTypingTestModel) -> None:
-    """Checked by mypy: verifies `Mapped[T] = Column(...)` types, and that mismatches are errors.
-    The unused-ignore check fails if one of the mismatches stops being reported."""
+    """Verifies `Mapped[T] = Column(...)` types in mypy and Pyright. Mismatches are only reported by Pyright."""
     v_req_int: int = model.req_int
     v_opt_int: int | None = model.opt_int
     v_opt_multi_dd: list[str] | None = model.opt_multi_dropdown
     cls_int: InstrumentedAttribute[int] = _MappedTypingTestModel.req_int
     _ = (v_req_int, v_opt_int, v_opt_multi_dd, cls_int)
 
-    wrong_type: Mapped[str] = Column(  # type: ignore[assignment]
+    wrong_type: Mapped[str] = Column(  # pyright: ignore[reportAssignmentType]
         name="Wrong Type", type=BenchlingFieldType.INTEGER, required=True
     )
-    missing_none: Mapped[int] = Column(  # type: ignore[assignment]
+    missing_none: Mapped[int] = Column(  # pyright: ignore[reportAssignmentType]
         name="Missing None", type=BenchlingFieldType.INTEGER, required=False
     )
-    missing_list: Mapped[str] = Column(  # type: ignore[assignment]
+    missing_list: Mapped[str] = Column(  # pyright: ignore[reportAssignmentType]
         name="Missing List",
         type=BenchlingFieldType.ENTITY_LINK,
         required=True,
         is_multi=True,
     )
-    extra_list: Mapped[list[str]] = Column(  # type: ignore[assignment]
+    extra_list: Mapped[list[str]] = Column(  # pyright: ignore[reportAssignmentType]
         name="Extra List", type=BenchlingFieldType.ENTITY_LINK, required=True
     )
     _ = (wrong_type, missing_none, missing_list, extra_list)

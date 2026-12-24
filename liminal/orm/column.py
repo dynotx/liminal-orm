@@ -35,9 +35,14 @@ _T = TypeVar("_T")
 if TYPE_CHECKING:
     from sqlalchemy.orm import Mapped
 
+    # Allows existing `field: SqlColumn = Column(...)` annotations. `Column` can't inherit from both `Mapped` and
+    # `SqlColumn`, because they have conflicting method resolution orders. The tradeoff is that mypy doesn't
+    # report a `Mapped[T]` annotation that doesn't match the column. Pyright does.
+    _AnyBase: Any = object
+
     # Type checkers see `Column` as `Mapped[T]`, so that `field: Mapped[T] = Column(...)` is valid and
     # `Mapped` provides the instance, class-level and assignment types.
-    class _ColumnBase(Mapped[_T]):
+    class _ColumnBase(Mapped[_T], _AnyBase):
         name: str
         nullable: bool
         info: dict[Any, Any]
