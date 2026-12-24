@@ -55,7 +55,6 @@ class RegistryEntity(Base):
         modified_at: datetime,
         name: str,
         project_id: str,
-        schema: str,
         schema_id: str,
         source_id: str,
         url: str,
@@ -70,7 +69,6 @@ class RegistryEntity(Base):
         self.modified_at = modified_at
         self.name = name
         self.project_id = project_id
-        self.schema = schema
         self.schema_id = schema_id
         self.source_id = source_id
         self.url = url

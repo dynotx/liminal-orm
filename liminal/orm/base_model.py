@@ -41,7 +41,7 @@ T = TypeVar("T", bound="BaseModel")
 LOGGER = logging.getLogger(__name__)
 
 
-class BaseModel(Generic[T], Base):
+class BaseModel(Base, Generic[T]):
     """Base class for all Benchling entities. Defines all common columns for entity tables in postgres benchling warehouse."""
 
     __abstract__ = True
@@ -55,7 +55,6 @@ class BaseModel(Generic[T], Base):
     _existing_schema_prefixes: list[str] = []
 
     def __init_subclass__(cls, **kwargs: Any):
-        super().__init_subclass__(**kwargs)
         warehouse_name = cls.__schema_properties__.warehouse_name
         cls.__tablename__ = warehouse_name + "$raw"
         if "__schema_properties__" not in cls.__dict__ or not isinstance(
@@ -160,6 +159,7 @@ class BaseModel(Generic[T], Base):
         cls._existing_schema_warehouse_names.add(warehouse_name)
         cls._existing_schema_names.add(cls.__schema_properties__.name)
         cls._existing_schema_prefixes.append(cls.__schema_properties__.prefix.lower())
+        super().__init_subclass__(**kwargs)
 
     @declared_attr
     def creator_id(cls) -> Mapped[str | None]:
@@ -227,7 +227,11 @@ class BaseModel(Generic[T], Base):
                     if isinstance(col := getattr(c, "column", c), SqlColumn)
                 )
             fields_to_exclude.append("creator_id$")
-        columns = [c for c in cls.__table__.columns if c.name not in fields_to_exclude]
+        columns: list[Column] = [
+            cast("Column", c)
+            for c in cls.__table__.columns
+            if c.name not in fields_to_exclude
+        ]
         if exclude_archived:
             columns = [c for c in columns if not c.properties._archived]
         return {c.name: c for c in columns}
@@ -251,7 +255,7 @@ class BaseModel(Generic[T], Base):
                 if field.entity_link:
                     if field.entity_link not in [
                         s.__schema_properties__.warehouse_name
-                        for s in cls.__base__.get_all_subclasses()
+                        for s in BaseModel.get_all_subclasses()
                     ]:
                         raise ValueError(
                             f"Field {wh_name}: could not find entity link {field.entity_link} as a warehouse name for any currently defined schemas."
@@ -287,8 +291,10 @@ class BaseModel(Generic[T], Base):
         if filter_archived:
             query = query.filter(cls.archived.is_(False))
         if filter_unregistered:
-            if hasattr(cls, "is_registered"):
-                query = query.filter(cls.is_registered.is_(True))
+            # Located on Entity Mixins, not on the base model
+            is_registered = getattr(cls, "is_registered", None)
+            if is_registered is not None:
+                query = query.filter(is_registered.is_(True))
 
         if base_filters is None:
             return query
@@ -365,7 +371,7 @@ class BaseModel(Generic[T], Base):
         """
         query = cls.query(session)
         result = session.connection().execute(query.statement)
-        return pd.DataFrame(result.fetchall(), columns=list(result.keys()))
+        return pd.DataFrame(result.fetchall(), columns=pd.Index(result.keys()))
 
     @classmethod
     def query(cls, session: Session) -> Query:

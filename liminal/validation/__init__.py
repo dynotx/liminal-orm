@@ -89,7 +89,8 @@ class BenchlingValidatorReport(BaseModel):
             model=entity.__class__.__name__,
             validator_name=validator_name,
             entity_id=entity.id,
-            registry_id=entity.file_registry_id,
+            # Located on Entity Mixins, not on the base model
+            registry_id=getattr(entity, "file_registry_id", None),
             entity_name=entity.name,
             web_url=entity.url,
             creator_name=entity.creator.name if entity.creator else None,

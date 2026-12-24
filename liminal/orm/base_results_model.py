@@ -29,7 +29,7 @@ T = TypeVar("T")
 logger = logging.getLogger(__name__)
 
 
-class BaseResultsModel(Generic[T], Base):
+class BaseResultsModel(Base, Generic[T]):
     """Base class for all results models. Defines all common columns for results tables in Postgres Benchling warehouse."""
 
     __abstract__ = True
@@ -63,9 +63,9 @@ class BaseResultsModel(Generic[T], Base):
     v3_id: Mapped[str | None] = mapped_column("v3_id$", String, nullable=True)
 
     def __init_subclass__(cls, **kwargs: Any):
-        super().__init_subclass__(**kwargs)
         warehouse_name = cls.__schema_properties__.warehouse_name
         cls.__tablename__ = warehouse_name + "$raw"
+        super().__init_subclass__(**kwargs)
 
     @classmethod
     def apply_base_filters(
@@ -79,8 +79,10 @@ class BaseResultsModel(Generic[T], Base):
         if filter_archived:
             query = query.filter(cls.archived.is_(False))
         if filter_unregistered:
-            if hasattr(cls, "is_registered"):
-                query = query.filter(cls.is_registered.is_(True))
+            # Located on Entity Mixins, not on the base model
+            is_registered = getattr(cls, "is_registered", None)
+            if is_registered is not None:
+                query = query.filter(is_registered.is_(True))
 
         if base_filters is None:
             return query
@@ -157,7 +159,7 @@ class BaseResultsModel(Generic[T], Base):
         """
         query = cls.query(session)
         result = session.connection().execute(query.statement)
-        return pd.DataFrame(result.fetchall(), columns=list(result.keys()))
+        return pd.DataFrame(result.fetchall(), columns=pd.Index(result.keys()))
 
     @classmethod
     def query(cls, session: Session) -> Query:
