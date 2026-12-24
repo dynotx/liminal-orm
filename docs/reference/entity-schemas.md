@@ -11,6 +11,8 @@ detected by Liminal's migration service, which is run using the `liminal revisio
 Below, we will go through the different components of defining an entity schema class.
 
 ```python
+from sqlalchemy.orm import Mapped
+
 from liminal.orm.name_template_parts import RegistryIdentifierNumberPart, TextPart
 from liminal.orm.relationship import single_relationship, multi_relationship
 from liminal.orm.schema_properties import SchemaProperties
@@ -32,12 +34,12 @@ class Pizza(BaseModel, CustomEntityMixin):
     )
     __name_template__ = NameTemplate(parts=[TextPart(value="Pizza"), RegistryIdentifierNumberPart()])
 
-    dough = Column(name="dough", type=BenchlingFieldType.ENTITY_LINK, required=True, entity_link="dough")
-    cook_temp = Column(name="cook_temp", type=BenchlingFieldType.INTEGER, required=False)
-    cook_time = Column(name="cook_time", type=BenchlingFieldType.INTEGER, required=False, unit_name"second")
-    toppings = Column(name="toppings", type=BenchlingFieldType.DROPDOWN, required=False, dropdown=Toppings)
-    customer_review = Column(name="customer_review", type=BenchlingFieldType.INTEGER, required=False)
-    slices = Column(name="slices", type=BenchlingFieldType.ENTITY_LINK, required=False, is_multi=True, entity_link="slice")
+    dough: Mapped[str] = Column(name="dough", type=BenchlingFieldType.ENTITY_LINK, required=True, entity_link="dough")
+    cook_temp: Mapped[int | None] = Column(name="cook_temp", type=BenchlingFieldType.INTEGER, required=False)
+    cook_time: Mapped[int | None] = Column(name="cook_time", type=BenchlingFieldType.INTEGER, required=False, unit_name="second")
+    toppings: Mapped[str | None] = Column(name="toppings", type=BenchlingFieldType.DROPDOWN, required=False, dropdown=Toppings)
+    customer_review: Mapped[int | None] = Column(name="customer_review", type=BenchlingFieldType.INTEGER, required=False)
+    slices: Mapped[list[str] | None] = Column(name="slices", type=BenchlingFieldType.ENTITY_LINK, required=False, is_multi=True, entity_link="slice")
 
     dough_entity = single_relationship("Dough", dough)
     slice_entities = multi_relationship("Slice", slices)
@@ -55,6 +57,21 @@ class Pizza(BaseModel, CustomEntityMixin):
         self.customer_review = customer_review
 
 ```
+
+### Type annotations
+
+Annotating columns with `Mapped[...]` is recommended but optional. The annotation should match the column's `type`, `required`, and `is_multi`. Liminal doesn't check this at runtime: `Column(...)` always defines the schema, and the annotation is only used by editors and type checkers. Pyright reports most mismatches, but mypy doesn't. `required=False` columns include `| None`, and `is_multi=True` columns are a `list[...]`.
+
+| `BenchlingFieldType` | Python type |
+|---|---|
+| `INTEGER` | `int` |
+| `DECIMAL` | `float` |
+| `BOOLEAN` | `bool` |
+| `DATE`, `DATETIME` | `datetime` |
+| `BLOB_LINK`, `JSON` | `dict[str, Any]` |
+| All others, including dropdowns and entity links | `str` |
+
+To add annotations to existing entity schema and results schema files, run `liminal modernize-schemas <path>` to preview the changes, then run it again with `--write` to apply them.
 
 ## Data Access & Validation
 

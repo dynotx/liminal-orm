@@ -100,6 +100,7 @@ test = BenchlingConnection(tenant_name="pizzahouse-test", tenant_alias="test", .
 |---|---|---|---|
 | `liminal init` | no | no | yes |
 | `liminal generate-files <tenant>` | yes | no | yes |
+| `liminal modernize-schemas <path>` | no | no | with `--write` |
 | `liminal current <tenant>` | yes | no | no |
 | `liminal head [--reset]` | no | no | `--reset` deletes a file |
 | `liminal diff <tenant>` | yes | no | no |
@@ -121,6 +122,15 @@ Reads the tenant's schemas and writes Python classes into `PATH/dropdowns/`, `PA
 - `-o, --overwrite`: **deletes the entire target subdirectory** (e.g. all of `entity_schemas/`) and regenerates it. This wipes hand-written code such as validators, relationships, and custom methods. Without `-o`, existing files are left alone and only new files are written.
 
 Before using `-o`, check that `git status` is clean, warn the user that custom code will be lost, and review the diff afterwards. Generated files use relative imports (`from ...dropdowns import X`), so keep `dropdowns/` and `entity_schemas/` as siblings in the same package. Generate from the production tenant, which is the source of truth.
+
+### `liminal modernize-schemas <path> [-w] [--check]`
+
+Adds `Mapped[...]` annotations to the columns of existing entity schema and results schema files, based on each column's `type`, `required`, and `is_multi`. `<path>` is a file or a directory. It takes **no tenant argument** and doesn't import the files.
+
+- By default, it only prints a diff. `-w, --write` applies it.
+- `--check` exits with code 1 if any files would change, for use in CI.
+
+Columns it can't convert are listed with the reason and left as they are. They keep working without an annotation. It never changes `__init__`. Annotations are optional and aren't checked at runtime, so when you change a column's `type`, `required`, or `is_multi`, update its annotation too.
 
 ### `liminal current <tenant>`
 
@@ -191,7 +201,7 @@ Restate the requested change as concrete edits and confirm with the user if anyt
 
 | Change | How to express it in code |
 |---|---|
-| Add field | Add a `Column(...)` attribute. Unless `schemas_enable_change_warehouse_name=True`, the attribute name must equal `to_snake_case(name)`. Position in the class sets the field order. |
+| Add field | Add a `Column(...)` attribute, annotated as `field: Mapped[T] = Column(...)`. Unless `schemas_enable_change_warehouse_name=True`, the attribute name must equal `to_snake_case(name)`. Position in the class sets the field order. |
 | Archive field | Delete the attribute, or keep it with `_archived=True` if code still needs to read historical warehouse data. |
 | Change display name only | Edit `name=` and keep the attribute name, which keeps the existing warehouse name. |
 | Rename warehouse name | Requires `schemas_enable_change_warehouse_name=True` on the connection. Rename the attribute / `warehouse_name`, then **hand-edit the revision file** (see review checklist). |

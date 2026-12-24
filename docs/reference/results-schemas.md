@@ -14,6 +14,8 @@ correspond with the properties shown on the Benchling website. This is how Limin
 Below, we will go through the different components of defining a results schema class.
 
 ```python
+from sqlalchemy.orm import Mapped
+
 from liminal.enums import BenchlingFieldType
 from liminal.orm.base_results_model import BaseResultsModel
 from liminal.orm.column import Column
@@ -23,9 +25,9 @@ from liminal.orm.results_schema_properties import ResultsSchemaProperties
 class PizzaCookingProcess(BaseResultsModel):
     __schema_properties__ = ResultsSchemaProperties(name="Pizza Cooking Process", warehouse_name="pizza_cooking_process")
 
-    pizza = Column(name="pizza", type=BenchlingFieldType.ENTITY_LINK, required=True)
-    cooking_method = Column(name="cooking_method", type=BenchlingFieldType.TEXT, required=True)
-    expected_cooking_time = Column(name="expected_cooking_time", type=BenchlingFieldType.DECIMAL, required=True)
+    pizza: Mapped[str] = Column(name="pizza", type=BenchlingFieldType.ENTITY_LINK, required=True)
+    cooking_method: Mapped[str] = Column(name="cooking_method", type=BenchlingFieldType.TEXT, required=True)
+    expected_cooking_time: Mapped[float] = Column(name="expected_cooking_time", type=BenchlingFieldType.DECIMAL, required=True)
 
     def __init__(
         self,
@@ -37,6 +39,8 @@ class PizzaCookingProcess(BaseResultsModel):
         self.cooking_method = cooking_method
         self.expected_cooking_time = expected_cooking_time
 ```
+
+See [type annotations](entity-schemas.md#type-annotations) for how `Mapped[...]` types correspond to columns, and how to add them to existing files.
 
 ## Data Access & Validation
 
