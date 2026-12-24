@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, get_args
 
 from sqlalchemy import Column as SqlColumn
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Mapped, Session
 
 from liminal.base.base_dropdown import BaseDropdown
 from liminal.enums import BenchlingEntityType, BenchlingFieldType
@@ -82,9 +82,75 @@ class _TypingTestModel(BaseModel, CustomEntityMixin):
         is_multi=True,
         dropdown=_TypingTestDropdown,
     )
-    legacy_annotated: SqlColumn = Column(
+    # Works at runtime, but type checkers see `Column` as `Mapped[T]` rather than a sqlalchemy Column.
+    legacy_annotated: SqlColumn = Column(  # type: ignore[assignment]
         name="Legacy Annotated", type=BenchlingFieldType.TEXT, required=True
     )
+
+
+class _MappedTypingTestModel(BaseModel, CustomEntityMixin):
+    __schema_properties__ = SchemaProperties(
+        name="Mapped Typing Test Model",
+        warehouse_name="mapped_typing_test_model",
+        prefix="MTTM",
+        entity_type=BenchlingEntityType.CUSTOM_ENTITY,
+    )
+
+    req_int: Mapped[int] = Column(
+        name="Req Int", type=BenchlingFieldType.INTEGER, required=True
+    )
+    opt_int: Mapped[int | None] = Column(
+        name="Opt Int", type=BenchlingFieldType.INTEGER, required=False
+    )
+    req_blob: Mapped[dict[str, Any]] = Column(
+        name="Req Blob", type=BenchlingFieldType.BLOB_LINK, required=True
+    )
+    opt_multi_dropdown: Mapped[list[str] | None] = Column(
+        name="Opt Multi Dropdown",
+        type=BenchlingFieldType.DROPDOWN,
+        required=False,
+        is_multi=True,
+        dropdown=_TypingTestDropdown,
+    )
+
+    def __init__(
+        self,
+        req_int: int,
+        req_blob: dict[str, Any],
+        opt_int: int | None = None,
+        opt_multi_dropdown: list[str] | None = None,
+    ) -> None:
+        self.req_int = req_int
+        self.req_blob = req_blob
+        self.opt_int = opt_int
+        self.opt_multi_dropdown = opt_multi_dropdown
+
+
+def _check_mapped_static_types(model: _MappedTypingTestModel) -> None:
+    """Checked by mypy: verifies `Mapped[T] = Column(...)` types, and that mismatches are errors.
+    The unused-ignore check fails if one of the mismatches stops being reported."""
+    v_req_int: int = model.req_int
+    v_opt_int: int | None = model.opt_int
+    v_opt_multi_dd: list[str] | None = model.opt_multi_dropdown
+    cls_int: InstrumentedAttribute[int] = _MappedTypingTestModel.req_int
+    _ = (v_req_int, v_opt_int, v_opt_multi_dd, cls_int)
+
+    wrong_type: Mapped[str] = Column(  # type: ignore[assignment]
+        name="Wrong Type", type=BenchlingFieldType.INTEGER, required=True
+    )
+    missing_none: Mapped[int] = Column(  # type: ignore[assignment]
+        name="Missing None", type=BenchlingFieldType.INTEGER, required=False
+    )
+    missing_list: Mapped[str] = Column(  # type: ignore[assignment]
+        name="Missing List",
+        type=BenchlingFieldType.ENTITY_LINK,
+        required=True,
+        is_multi=True,
+    )
+    extra_list: Mapped[list[str]] = Column(  # type: ignore[assignment]
+        name="Extra List", type=BenchlingFieldType.ENTITY_LINK, required=True
+    )
+    _ = (wrong_type, missing_none, missing_list, extra_list)
 
 
 def _check_static_types(model: _TypingTestModel, session: Session) -> None:
@@ -166,6 +232,19 @@ def test_field_type_aliases_match_python_type_mapper() -> None:
             assert map_benchling_type_to_python_type(member) == expected_py_type
 
     assert seen == set(BenchlingFieldType)
+
+
+def test_mapped_columns_match_unannotated_columns_at_runtime() -> None:
+    for name in ("req_int", "opt_int", "req_blob", "opt_multi_dropdown"):
+        mapped = _MappedTypingTestModel.__table__.c[name]
+        unannotated = _TypingTestModel.__table__.c[name]
+        assert mapped.nullable == unannotated.nullable
+        assert type(mapped.type) is type(unannotated.type)
+        assert mapped.info == unannotated.info
+
+    model = _MappedTypingTestModel(req_int=1, req_blob={"a": 1})
+    assert model.req_int == 1
+    assert model.opt_int is None
 
 
 def test_column_runtime_construction() -> None:

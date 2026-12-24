@@ -115,7 +115,7 @@ class SaCompatLegacyAnnotated(BaseModel, EntryMixin):
         entity_type=BenchlingEntityType.ENTRY,
     )
 
-    legacy_text: SqlColumn = Column(
+    legacy_text: SqlColumn = Column(  # type: ignore[assignment]
         name="Legacy Text",
         type=BenchlingFieldType.TEXT,
         required=True,

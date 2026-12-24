@@ -30,13 +30,27 @@ from liminal.mappers import (
     map_benchling_type_to_sql_alchemy_type,
 )
 
-if TYPE_CHECKING:
-    from sqlalchemy.orm.attributes import InstrumentedAttribute
-
 _T = TypeVar("_T")
 
+if TYPE_CHECKING:
+    from sqlalchemy.orm import Mapped
 
-class Column(SqlColumn, Generic[_T]):
+    # Type checkers see `Column` as `Mapped[T]`, so that `field: Mapped[T] = Column(...)` is valid and
+    # `Mapped` provides the instance, class-level and assignment types.
+    class _ColumnBase(Mapped[_T]):
+        name: str
+        nullable: bool
+        info: dict[Any, Any]
+
+        def __init__(self, *args: Any, **kwargs: Any) -> None: ...
+
+else:
+    # At runtime, `Column` is a regular sqlalchemy Column.
+    class _ColumnBase(SqlColumn, Generic[_T]):
+        inherit_cache = True
+
+
+class Column(_ColumnBase[_T]):
     """A wrapper class around sqlalchemy.Column that includes benchling properties to be used in benchling schema generation.
     It converts the given benchling type to a sqlalchemy type and instantiates a sqlalchemy Column.
 
@@ -386,16 +400,6 @@ class Column(SqlColumn, Generic[_T]):
 
         def __new__(cls, *args: Any, **kwargs: Any) -> Column[Any]: ...
 
-        @overload  # type: ignore[override]
-        def __get__(self, instance: None, owner: Any) -> InstrumentedAttribute[_T]: ...
-
-        @overload
-        def __get__(self, instance: object, owner: Any) -> _T: ...
-
-        def __get__(self, instance: Any, owner: Any) -> Any: ...
-
-        def __set__(self, instance: object, value: _T) -> None: ...
-
     else:
 
         def __init__(
@@ -517,7 +521,7 @@ class Column(SqlColumn, Generic[_T]):
         )
 
     @classmethod
-    def from_sql_alchemy_column(cls, column: SqlColumn) -> Column[Any]:
+    def from_sql_alchemy_column(cls, column: SqlColumn | Column[Any]) -> Column[Any]:
         """Given a sqlalchemy Column generated from a Benchling Column, create a Benchling Column using the benchling_properties stored in the Column.info dictionary.
 
         Parameters
