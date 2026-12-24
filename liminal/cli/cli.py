@@ -13,6 +13,7 @@ from liminal.cli.controller import (
     diff_benchling_tenant,
     downgrade_benchling_tenant,
     generate_all_files,
+    modernize_schema_files,
     upgrade_benchling_tenant,
 )
 from liminal.cli.live_test_dropdown_migration import mock_dropdown_full_migration
@@ -137,6 +138,36 @@ def generate_files(
         results_schemas_flag,
         overwrite,
     )
+
+
+@app.command(
+    name="modernize-schemas",
+    help="Adds Mapped[...] type annotations to the columns of existing entity schema and results schema files. By default, this only prints the changes. Does not connect to Benchling.",
+)
+def modernize_schemas(
+    path: Path = typer.Argument(
+        Path("."),
+        exists=True,
+        help="Schema file, or directory to search for schema files. Defaults to the current directory.",
+        show_default=False,
+    ),
+    write: bool = typer.Option(
+        False,
+        "-w",
+        "--write",
+        help="Write the changes to the files.",
+    ),
+    check: bool = typer.Option(
+        False,
+        "--check",
+        help="Exit with code 1 if any files would change, without printing the changes.",
+    ),
+) -> None:
+    if write and check:
+        raise typer.BadParameter("Only one of --write or --check can be set.")
+    num_changed_files = modernize_schema_files(path, write=write, show_diff=not check)
+    if check and num_changed_files > 0:
+        raise typer.Exit(code=1)
 
 
 @app.command(
